@@ -101,6 +101,30 @@ textarea{min-height:120px;resize:vertical}
 .trk.add{justify-content:center;border-style:dashed;color:var(--acc);font-size:14px;cursor:pointer}
 .trk.add i{font-style:normal;font-size:22px;line-height:1;margin-right:6px}
 .own{margin-top:12px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.ph .t{position:relative;aspect-ratio:1;border-radius:3px;overflow:hidden;background:var(--sand)}
+.ph .t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .t.up img{opacity:.45}
+.ph .t.up::after{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:3px;background:linear-gradient(90deg,var(--acc) var(--pr,10%),rgba(255,255,255,.7) 0)}
+.ph .t.bad{outline:2px solid var(--acc)}
+.ph .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(30,20,16,.7);color:#fff;font-size:15px;line-height:1}
+.ph .add{aspect-ratio:1;border:1px dashed #c9b6a2;border-radius:3px;background:#fffdf9;color:var(--acc);font-size:13px;display:grid;place-content:center;gap:2px;text-align:center}
+.ph .add i{font-style:normal;font-size:28px;line-height:1}
+/* slideshow */
+.show{position:relative;max-width:980px;margin:26px auto 0;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#0c0806}
+.show figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.2s ease}
+.show figure.on{opacity:1}
+.show figure img{width:100%;height:100%;object-fit:contain;transform:scale(1.04);transition:transform 6s ease-out}
+.show figure.on img{transform:scale(1)}
+.show figure .bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(24px) brightness(.45)}
+.show figure img{position:relative}
+.snav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,14,11,.55);color:#f3ebe0;font-size:20px;z-index:2}
+.snav.p{left:12px}.snav.n{right:12px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.dots button{width:10px;height:10px;border-radius:50%;border:0;background:#4a3c33;padding:0}
+.dots button.on{background:#e8c9a5}
+#photos{text-align:center}
+#photos h1{color:#f6eee3}
 .yt{position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none;border:0}
 .play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;flex:none;font-size:11px}
 .trk.playing .play{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -167,6 +191,7 @@ textarea{min-height:120px;resize:vertical}
   footer{grid-template-columns:1fr;text-align:left;gap:4px}
   .fields{grid-template-columns:minmax(0,1fr)}
   .scene{aspect-ratio:19/16}
+  .show{aspect-ratio:4/5}
   .bar .btn,.two .btn{width:100%}
   .actions{grid-template-columns:minmax(0,1fr)}
   main{padding-top:30px}
@@ -242,6 +267,11 @@ textarea{min-height:120px;resize:vertical}
           </div>
           <p class="hint">Заиграет, когда свечи будут задуты.</p>
         </div>
+        <div class="full"><label>Фотографии</label>
+          <div class="ph" id="ph"></div>
+          <input type="file" id="fPh" accept="image/*" multiple hidden>
+          <p class="hint">До 10 фото. Именинник увидит их слайд-шоу в самом конце.</p>
+        </div>
       </div>
       <button class="btn wide" type="submit" style="margin-top:28px">Зажечь свечи <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
       <p class="hint">Ваши слова остаются вашими. Их увидят только те, кому вы отправите ссылку.</p>
@@ -286,6 +316,17 @@ textarea{min-height:120px;resize:vertical}
   <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
 </section>
 
+<!-- 7. PHOTOS (partner) -->
+<section class="screen" id="photos">
+  <p class="eyebrow">05 / Твои моменты</p>
+  <h1>Несколько тёплых воспоминаний.</h1>
+  <p class="muted" style="color:#c8b9a8">Для тебя, с любовью.</p>
+  <div class="show" id="show" aria-roledescription="слайд-шоу"><button class="snav p" id="sPrev" aria-label="Предыдущее фото">‹</button><button class="snav n" id="sNext" aria-label="Следующее фото">›</button></div>
+  <div class="dots" id="dots"></div>
+  <button class="btn light" data-go="home" style="margin-top:26px;min-width:280px">Создать своё поздравление <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><br>
+  <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
+</section>
+
 <!-- 6. CELEBRATE (partner) -->
 <section class="screen" id="party">
   <div class="party">
@@ -295,7 +336,7 @@ textarea{min-height:120px;resize:vertical}
     <p class="who pvName"></p>
     <p class="small pvLine3"></p>
     <p class="msg" id="pMsg"></p>
-    <button class="btn" data-go="home" id="keep" style="min-width:280px">Продолжить волшебство <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <button class="btn" id="keep" style="min-width:280px">Продолжить волшебство <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
     <p class="tiny">Желание загадано. Воспоминание сохранено.</p>
     <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
   </div>
@@ -347,7 +388,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:''};
-const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:''};
+const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:'',p:[]};
 let partner=false;
 
 /* ---------- cake drawing ---------- */
@@ -422,16 +463,18 @@ function cake(i,k,opt={}){
 }
 
 /* ---------- navigation ---------- */
-const PG={home:'01',cake:'02',personal:'03',share:'04',wish:'05',party:'06'};
+const PG={home:'01',cake:'02',personal:'03',share:'04',wish:'05',party:'06',photos:'07'};
 const BACK={cake:'home',personal:'cake',share:'personal'};
 let cur='home';
 function go(id,push=true){
-  if(id==='home'&&partner){partner=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(id==='home'&&partner){partner=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   cur=id;if(id!=='wish')stopMic();
-  if(id!=='wish'&&id!=='party'){music.stop();previewing=-1}
+  if(id!=='wish'&&id!=='party'&&id!=='photos'){music.stop();previewing=-1}
+  if(id!=='photos')stopShow();
+  if(id==='personal')renderPh();
   if(id==='personal')renderTracks();
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  document.body.classList.toggle('dark',id==='wish');
+  document.body.classList.toggle('dark',id==='wish'||id==='photos');
   $('#pg').textContent='Загадай желание / '+PG[id];
   const nav=$('#nav');
   nav.textContent=id==='home'?'Как это работает ↗':(BACK[id]?'← Назад':(id==='wish'?'':'Создать своё ↗'));
@@ -453,9 +496,10 @@ function render(){
   $$('.pvLine2').forEach(e=>e.textContent='Желание, загаданное для тебя'+(date?' · '+date:''));
   $$('.pvLine3').forEach(e=>e.textContent=(date?date+' · ':'')+'За новую главу');
   $('#pMsg').textContent=st.m;
+  $('#keep').firstChild.textContent=st.p.some(x=>x.id)&&CLOUD?'Смотреть фото ':'Продолжить волшебство ';
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
   $('.mFor').textContent='День рождения: '+name;
-  $('.mDesc').textContent=c.name+' · '+candles(st.k)+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'');
+  $('.mDesc').textContent=c.name+' · '+candles(st.k)+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото: '+st.p.length:'');
   if(cur==='cake')$('#cards').innerHTML=CAKES.map((k,i)=>`<button class="card${i===st.c?' sel':''}" role="radio" aria-checked="${i===st.c}" data-i="${i}"><span class="badge">Ваш выбор</span><div class="pic">${cake(i,5,{vb:'40 60 320 290',slice:1})}</div><div class="row"><span class="num">0${i+1}</span><span class="nm">${esc(k.name)}</span><span class="radio"></span></div><p>${esc(k.desc)}</p></button>`).join('');
   if(cur==='personal')$('#pvCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1});
   if(cur==='share')$('#shCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1});
@@ -472,7 +516,7 @@ const live=()=>{st.n=fN.value;st.d=fD.value;st.m=fM.value;clearTimeout(t);t=setT
 const setK=v=>{st.k=Math.max(1,Math.min(15,v));$('#cnd').textContent=st.k;render()};
 $('#minus').addEventListener('click',()=>setK(st.k-1));
 $('#plus').addEventListener('click',()=>setK(st.k+1));
-$('#form').addEventListener('submit',e=>{e.preventDefault();if(!fN.value.trim()){$('#eName').textContent='Впишите имя именинника';fN.focus();return}live();go('share')});
+$('#form').addEventListener('submit',e=>{e.preventDefault();if(busy()){toast('Подождите, фото ещё загружаются');return}if(!fN.value.trim()){$('#eName').textContent='Впишите имя именинника';fN.focus();return}live();go('share')});
 
 /* ---------- share + link ---------- */
 const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200)};
@@ -486,11 +530,12 @@ const B32='abcdefghijklmnopqrstuvwxyz234567';
 const toB32=u=>{let o='',v=0,b=0;for(const x of u){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o};
 const fromB32=t=>{const out=[];let v=0,b=0;for(const ch of t){const i=B32.indexOf(ch);if(i<0)throw 0;v=(v<<5)|i;b+=5;if(b>=8){out.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(out)};
 const pipe=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
-async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));try{if(window.CompressionStream)return 'wz'+toB32(await pipe(u,CompressionStream))}catch(e){}return 'wp'+toB32(u)}
+async function enc(o){return 'wp'+toB32(new TextEncoder().encode(JSON.stringify(o)))} // no compression: opens in every browser, old iPhones and in-app browsers included
 async function dec(t){let u=fromB32(t.slice(2));if(t[1]==='z')u=await pipe(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))}
 const ARTIFACT='https://claude.ai/artifact/6anEXvroeUCzYx5Hm1hN9s';
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-const BASE=inFrame||location.protocol==='file:'?ARTIFACT:location.href.split('#')[0];
+const HOSTED=!(inFrame||location.protocol==='file:');
+const BASE=HOSTED?location.origin+location.pathname:ARTIFACT;
 const veil=$('#veil');
 $$('[data-modal]').forEach(b=>b.addEventListener('click',()=>{$('#mStep1').hidden=false;$('#mStep2').hidden=true;veil.classList.add('on');$('#create').focus()}));
 const close=()=>veil.classList.remove('on');
@@ -498,7 +543,8 @@ $('#mClose').addEventListener('click',close);
 veil.addEventListener('click',e=>{if(e.target===veil)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#create').addEventListener('click',async()=>{
-  const url=BASE+'#'+await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,u:st.u,s:st.u===4?st.s:''});
+  const tok=await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,u:st.u,s:st.u===4?st.s:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
+  const url=HOSTED?BASE+'?w='+tok:BASE+'#'+tok;;
   $('#link').value=url;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent('У меня для тебя маленький сюрприз 🎂 '+url);
   $('#mStep1').hidden=true;$('#mStep2').hidden=false;$('#copyLink').focus();
@@ -589,8 +635,53 @@ function addSong(){
 $('#songOk').addEventListener('click',addSong);
 $('#fSong').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSong()}});
 $('#tracks').addEventListener('keydown',e=>{const t=e.target.closest('[data-t]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
-const showMute=()=>$$('.mute').forEach(m=>{m.classList.toggle('on',!!st.u&&(cur==='party'||(cur==='wish'&&!!$('#blow').dataset.done)));m.textContent=music.track?'♪ Выключить музыку':'♪ Включить музыку';m.setAttribute('aria-pressed',String(!music.track))});
+const showMute=()=>$$('.mute').forEach(m=>{m.classList.toggle('on',!!st.u&&(cur==='party'||cur==='photos'||(cur==='wish'&&!!$('#blow').dataset.done)));m.textContent=music.track?'♪ Выключить музыку':'♪ Включить музыку';m.setAttribute('aria-pressed',String(!music.track))});
 $$('.mute').forEach(m=>m.addEventListener('click',()=>{if(music.track)music.stop();else music.play(st.u);showMute()}));
+
+/* ---------- photos: stored on Cloudinary (unsigned upload), only their ids travel in the link ---------- */
+const CLOUD='',PRESET=''; // Cloudinary cloud name and unsigned upload preset
+const phUrl=(id,w)=>'https://res.cloudinary.com/'+CLOUD+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+id;
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};
+  img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
+function upload(blob,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest(),f=new FormData();f.append('file',blob,'photo.jpg');f.append('upload_preset',PRESET);
+  x.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload');x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
+  x.onload=()=>{try{const r=JSON.parse(x.responseText);r.public_id?ok(r.public_id+(r.format?'.'+r.format:'')):no()}catch(e){no()}};x.onerror=no;x.send(f)})}
+function renderPh(){
+  $('#ph').innerHTML=st.p.map((x,i)=>`<div class="t${x.up?' up':''}${x.bad?' bad':''}" style="--pr:${Math.round((x.pr||0)*100)}%"><img alt="Фото ${i+1}" src="${x.local||phUrl(x.id,300)}"><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото ${i+1}">×</button></div>`).join('')+
+    (st.p.length<10?`<button type="button" class="add" id="addPh"><i>+</i>Добавить фото</button>`:'');
+}
+$('#ph').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){const x=st.p.splice(+rm.dataset.rm,1)[0];if(x&&x.local)URL.revokeObjectURL(x.local);renderPh();render();return}
+  if(e.target.closest('#addPh')){if(!CLOUD||!PRESET){toast('Загрузка фото ещё не настроена');return}$('#fPh').click()}
+});
+$('#fPh').addEventListener('change',async e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith('image/')).slice(0,10-st.p.length);e.target.value='';
+  for(const f of files){const x={local:URL.createObjectURL(f),up:true,pr:0};st.p.push(x);renderPh();
+    shrink(f).then(b=>upload(b,pr=>{x.pr=pr;renderPh()})).then(id=>{x.id=id;x.up=false;renderPh();render()}).catch(()=>{x.up=false;x.bad=true;renderPh();toast('Одно фото не загрузилось. Удалите его и попробуйте снова.')})}
+});
+const busy=()=>st.p.some(x=>x.up);
+/* slideshow */
+let si=0,stimer=0;
+function startShow(){
+  const ids=st.p.filter(x=>x.id);
+  $('#show').querySelectorAll('figure').forEach(f=>f.remove());
+  ids.forEach((x,i)=>{const f=document.createElement('figure');const bg=document.createElement('div');bg.className='bg';bg.style.backgroundImage='url("'+phUrl(x.id,600)+'")';const im=new Image();im.alt='Фото '+(i+1);im.src=phUrl(x.id,1600);f.append(bg,im);$('#show').prepend(f)});
+  $('#dots').innerHTML=ids.map((_,i)=>`<button aria-label="Фото ${i+1}" data-s="${i}"></button>`).join('');
+  $('#sPrev').hidden=$('#sNext').hidden=ids.length<2;
+  si=0;showAt(0);
+}
+function showAt(i){const fs=[...$('#show').querySelectorAll('figure')].reverse(),n=fs.length;if(!n)return;si=(i+n)%n;
+  fs.forEach((f,j)=>f.classList.toggle('on',j===si));$$('#dots button').forEach((d,j)=>d.classList.toggle('on',j===si));
+  clearTimeout(stimer);if(n>1)stimer=setTimeout(()=>showAt(si+1),4500)}
+function stopShow(){clearTimeout(stimer)}
+$('#sPrev').addEventListener('click',()=>showAt(si-1));
+$('#sNext').addEventListener('click',()=>showAt(si+1));
+$('#dots').addEventListener('click',e=>{const d=e.target.closest('[data-s]');if(d)showAt(+d.dataset.s)});
+document.addEventListener('keydown',e=>{if(cur!=='photos')return;if(e.key==='ArrowLeft')showAt(si-1);if(e.key==='ArrowRight')showAt(si+1)});
+let tx=0;$('#show').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#show').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)showAt(si+(d<0?1:-1))});
+$('#keep').addEventListener('click',()=>{if(st.p.some(x=>x.id)&&CLOUD){go('photos');startShow()}else go('home')});
 
 /* microphone: blow ~2 seconds and the candles go out */
 let mic=null;
@@ -658,9 +749,9 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;startWish()};
-const h=location.hash.slice(1);
-if(/^w[zp][a-z2-7]{8,}$/.test(h))dec(h).then(load).catch(()=>go('home'));
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;startWish()};
+const h=(new URLSearchParams(location.search).get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
+if(/^w[zp][a-z2-7]{8,}$/.test(h))dec(h).then(load).catch(()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')});
 else go('home');
 }
 </script>
