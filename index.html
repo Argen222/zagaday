@@ -131,6 +131,7 @@ textarea{min-height:120px;resize:vertical}
 .mute{min-height:44px;padding:0 18px;margin-top:10px;border-radius:22px;border:1px solid var(--line);background:transparent;font-size:12px;display:none}
 .dark .mute{border-color:#4a3c33;color:#e6d8c6}
 .mute.on{display:inline-block}
+.mute.on.btn-on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .err{color:var(--acc);font-size:12px;margin:6px 0 0;min-height:1em}
 /* share */
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 12px}
@@ -575,12 +576,15 @@ const TRACKS=[
 /* own song: YouTube or a direct audio link, carried in the share link */
 const ytId=u=>{const m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(u||'');return m?m[1]:''};
 const songLabel=u=>{if(ytId(u))return 'YouTube';try{return decodeURIComponent(new URL(u).pathname.split('/').pop())||new URL(u).host}catch(e){return u}};
+/* one <audio> element plays everything: phones unlock it on the first tap, and it ignores the iPhone silent switch */
+const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const custom={el:null,
-  start(){this.stop();const u=st.s;if(!u)return;const id=ytId(u);
+  start(){this.stop();const u=st.s;if(!u)return Promise.reject();const id=ytId(u);
     if(id){const f=document.createElement('iframe');f.className='yt';f.allow='autoplay';f.title='Музыка';
-      f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'&controls=0&playsinline=1';document.body.appendChild(f);this.el=f}
-    else{const a=new Audio();a.src=u;a.loop=true;a.play().catch(()=>toast('Песню не удалось включить'));this.el=a}},
-  stop(){if(!this.el)return;if(this.el.tagName==='IFRAME')this.el.remove();else{this.el.pause();this.el.removeAttribute('src');this.el.load()}this.el=null}
+      f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'&controls=0&playsinline=1';document.body.appendChild(f);this.el=f;return Promise.resolve()}
+    player.loop=true;player.src=u;return player.play()},
+  stop(){if(this.el){this.el.remove();this.el=null}}
 };
 const N=m=>440*2**((m-69)/12);
 function score(t){ // returns {len, notes:[midi,start,dur,vol,inst]}
@@ -599,20 +603,35 @@ function score(t){ // returns {len, notes:[midi,start,dur,vol,inst]}
     return{len:x*b,notes:out}}
   return{len:0,notes:[]}
 }
-const music={ctx:null,out:null,timer:0,track:0,
-  unlock(){try{if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.out=this.ctx.createGain();this.out.connect(this.ctx.destination)}if(this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
-  voice(m,at,d,v,inst){const c=this.ctx,o=c.createOscillator(),g=c.createGain(),f=N(m);
-    o.type=inst==='pno'?'triangle':(inst==='pad'?'sine':'sine');o.frequency.value=f;
-    const att=inst==='pad'?.6:.008;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+att);
-    g.gain.exponentialRampToValueAtTime(.0001,at+d);
-    o.connect(g);g.connect(this.out);o.start(at);o.stop(at+d+.05);
-    if(inst==='box'||inst==='bell'){const o2=c.createOscillator(),g2=c.createGain();o2.frequency.value=f*(inst==='bell'?2.76:4);g2.gain.setValueAtTime(v*.35,at);g2.gain.exponentialRampToValueAtTime(.0001,at+d*.35);o2.connect(g2);g2.connect(this.out);o2.start(at);o2.stop(at+d)}},
-  play(t){this.stop();this.track=t;if(!t)return;if(t===4){custom.start();return}this.unlock();if(!this.ctx)return;
-    this.out.gain.cancelScheduledValues(this.ctx.currentTime);this.out.gain.setValueAtTime(.9,this.ctx.currentTime);
-    const sc=score(t);let start=this.ctx.currentTime+.15;
-    const loop=()=>{for(const[m,at,d,v,i]of sc.notes)this.voice(m,start+at,d,v,i);start+=sc.len;this.timer=setTimeout(loop,Math.max(200,(start-this.ctx.currentTime-1)*1000))};
-    loop();},
-  stop(){custom.stop();clearTimeout(this.timer);this.track=0;if(this.ctx&&this.out){const n=this.ctx.currentTime;this.out.gain.cancelScheduledValues(n);this.out.gain.setTargetAtTime(0,n,.15);const old=this.out;this.out=this.ctx.createGain();this.out.connect(this.ctx.destination);setTimeout(()=>old.disconnect(),800)}}
+function wav(buf){const d=buf.getChannelData(0),n=d.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([v],{type:'audio/wav'})}
+function voice(c,out,m,at,d,v,inst){const o=c.createOscillator(),g=c.createGain(),f=N(m);
+  o.type=inst==='pno'?'triangle':'sine';o.frequency.value=f;
+  const att=inst==='pad'?.6:.008;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+att);g.gain.exponentialRampToValueAtTime(.0001,at+d);
+  o.connect(g);g.connect(out);o.start(at);o.stop(at+d+.05);
+  if(inst==='box'||inst==='bell'){const o2=c.createOscillator(),g2=c.createGain();o2.frequency.value=f*(inst==='bell'?2.76:4);g2.gain.setValueAtTime(v*.35,at);g2.gain.exponentialRampToValueAtTime(.0001,at+d*.35);o2.connect(g2);g2.connect(out);o2.start(at);o2.stop(at+d)}}
+const rendered={};
+function renderTrack(t){
+  if(rendered[t])return rendered[t];
+  const sc=score(t),sr=22050,Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Off)return Promise.reject();
+  const c=new Off(1,Math.ceil(sr*sc.len),sr),out=c.createGain();out.gain.value=.9;out.connect(c.destination);
+  // notes that ring past the loop end wrap to the start, so the loop is seamless
+  for(const[m,at,d,v,i]of sc.notes){voice(c,out,m,at,d,v,i);if(at+d>sc.len+.05)voice(c,out,m,0,at+d-sc.len,v*.4,i)}
+  return rendered[t]=c.startRendering().then(buf=>URL.createObjectURL(wav(buf)));
+}
+const music={track:0,unlocked:false,
+  unlock(){ // must run inside a tap
+    if(!this.unlocked){this.unlocked=true;player.src=SILENT;player.play().then(()=>player.pause()).catch(()=>{this.unlocked=false})}
+    if(st.u&&st.u<4)renderTrack(st.u).catch(()=>{});
+  },
+  play(t){this.stop();if(!t)return;this.track=t;
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    const go=t===4?custom.start():renderTrack(t).then(u=>{if(this.track!==t)return;player.loop=true;player.src=u;return player.play()});
+    go.catch(()=>{if(this.track===t){this.track=0;showMute()}});
+  },
+  stop(){custom.stop();this.track=0;try{player.pause()}catch(e){}}
 };
 let previewing=-1;
 function renderTracks(){
@@ -623,7 +642,7 @@ function renderTracks(){
 $('#tracks').addEventListener('click',e=>{
   if(e.target.closest('#addSong')){$('#own').hidden=false;$('#fSong').value=st.s||'';$('#fSong').focus();return}
   const pb=e.target.closest('[data-p]');
-  if(pb){const i=+pb.dataset.p;if(previewing===i){music.stop();previewing=-1}else{music.play(i);previewing=i}st.u=i;renderTracks();render();return}
+  if(pb){const i=+pb.dataset.p;music.unlock();if(previewing===i){music.stop();previewing=-1}else{music.play(i);previewing=i}st.u=i;renderTracks();render();return}
   const t=e.target.closest('[data-t]');if(t){st.u=+t.dataset.t;if(previewing>=0&&previewing!==st.u){music.stop();previewing=-1}renderTracks();render()}
 });
 function addSong(){
@@ -635,7 +654,7 @@ function addSong(){
 $('#songOk').addEventListener('click',addSong);
 $('#fSong').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSong()}});
 $('#tracks').addEventListener('keydown',e=>{const t=e.target.closest('[data-t]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
-const showMute=()=>$$('.mute').forEach(m=>{m.classList.toggle('on',!!st.u&&(cur==='party'||cur==='photos'||(cur==='wish'&&!!$('#blow').dataset.done)));m.textContent=music.track?'♪ Выключить музыку':'♪ Включить музыку';m.setAttribute('aria-pressed',String(!music.track))});
+const showMute=()=>$$('.mute').forEach(m=>{m.classList.toggle('on',!!st.u&&(cur==='party'||cur==='photos'||(cur==='wish'&&!!$('#blow').dataset.done)));m.textContent=music.track?'♪ Выключить музыку':'♪ Включить музыку';m.classList.toggle('btn-on',!music.track);m.setAttribute('aria-pressed',String(!music.track))});
 $$('.mute').forEach(m=>m.addEventListener('click',()=>{if(music.track)music.stop();else music.play(st.u);showMute()}));
 
 /* ---------- photos: stored on Cloudinary (unsigned upload), only their ids travel in the link ---------- */
