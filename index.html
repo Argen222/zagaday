@@ -711,7 +711,7 @@ async function listen(){
     const buf=new Float32Array(an.fftSize);
     mic={stream,ctx,raf:0};
     b.firstChild.textContent='Дуйте на свечи ';
-    hint.textContent='Подуйте в микрофон пару секунд.';
+    hint.textContent='Подуйте на свечи.';
     $('#meter').classList.add('on');
     let base=0,n=0,blown=0,last=performance.now();const NEED=2000;
     const tick=now=>{
@@ -719,13 +719,13 @@ async function listen(){
       const dt=Math.min(100,now-last);last=now;
       an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length);
       if(n<20){base+=rms;n++;mic.raf=requestAnimationFrame(tick);return}
-      const floor=base/20,thr=Math.max(.045,floor*3.5);
+      const floor=base/20,thr=Math.max(.03,floor*2.5);
       const on=rms>thr;
-      blown=on?blown+dt:Math.max(0,blown-dt*.6);
-      const p=Math.min(1,blown/NEED);
+      if(on&&!blown)blown=now; // first puff starts a 2-second countdown; candles then go out on their own
+      const p=blown?Math.min(1,(now-blown)/NEED):0;
       $('#meter i').style.width=(p*100)+'%';
-      $('#wCake').style.setProperty('--w',on?Math.min(1,.35+p*.65):p*.4);
-      $('#wCake').classList.toggle('windy',on);
+      $('#wCake').style.setProperty('--w',blown?Math.min(1,(on?.45:.25)+p*.55):0);
+      $('#wCake').classList.toggle('windy',!!blown);
       if(p>=1){blowOut();return}
       mic.raf=requestAnimationFrame(tick);
     };
