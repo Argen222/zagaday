@@ -698,7 +698,7 @@ function blowOut(){
     b.firstChild.textContent='Желание уже летит ';
     $('#wHint').textContent='Сейчас случится что-то прекрасное.';
   },700);
-  setTimeout(()=>{if(cur==='wish'&&b.dataset.done)go('party')},3700);
+  setTimeout(()=>{if(cur==='wish'&&b.dataset.done)go('party')},1500);
 }
 async function listen(){
   const b=$('#blow'),hint=$('#wHint');
