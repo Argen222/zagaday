@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Конструктор поздравлений с днём рождения: выберите торт, впишите имя, дату, пожелание и число свечей и получите личную ссылку. Получатель открывает её, задувает свечи и видит открытку с конфетти. Тёплые кремовые страницы, изящная антиква, бордовые акценты и тёмная сцена со свечами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, premium, quiet — a gift, not an app
    IDEA: a boutique pâtisserie's gift card that becomes a candlelit moment
@@ -16,6 +16,7 @@
    LAYOUT: steps as screens; text left, picture right on desktop; one column on phones */
 :root{color-scheme:light;--bg:#f5efe6;--paper:#fbf8f2;--ink:#2e221c;--soft:#6e5f55;--line:#e3d9cc;--acc:#6b2335;--acc2:#7d2b40;--sand:#efe6d8;--night:#120d0b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .serif{font-family:"Cormorant Garamond",Georgia,serif}
@@ -101,6 +102,10 @@ textarea{min-height:120px;resize:vertical}
 .trk.add{justify-content:center;border-style:dashed;color:var(--acc);font-size:14px;cursor:pointer}
 .trk.add i{font-style:normal;font-size:22px;line-height:1;margin-right:6px}
 .own{margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px;background:#fffdf9}
+.seg button{min-height:44px;padding:0 18px;border:0;background:none;font-size:14px}
+.seg button.on{background:var(--acc);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
 .ph .t{position:relative;aspect-ratio:1;border-radius:3px;overflow:hidden;background:var(--sand)}
 .ph .t img{width:100%;height:100%;object-fit:cover;display:block}
@@ -255,8 +260,10 @@ textarea{min-height:120px;resize:vertical}
         <div><label for="fName">Имя именинника</label><input id="fName" maxlength="40" autocomplete="off" placeholder="Алекс"><p class="err" id="eName"></p></div>
         <div><label for="fDate">Дата рождения</label><input id="fDate" type="date"></div>
         <div class="full"><label for="fMsg">Личное поздравление</label><textarea id="fMsg" maxlength="400"></textarea><p class="hint">Пишите своими словами, в этом вся магия.</p></div>
-        <div class="full"><label id="lCnd">Количество свечей</label>
-          <div class="counter"><div class="step" role="group" aria-labelledby="lCnd"><button type="button" id="minus" aria-label="Меньше свечей">−</button><output id="cnd">5</output><button type="button" id="plus" aria-label="Больше свечей">+</button></div><span class="hint" style="margin:0">Немного света значит многое.</span></div>
+        <div class="full"><label id="lCnd">Свечи</label>
+          <div class="seg" id="seg" role="radiogroup" aria-labelledby="lCnd"><button type="button" data-cm="0" role="radio">Обычные</button><button type="button" data-cm="1" role="radio">Цифрами</button></div>
+          <div id="ageRow" hidden><label for="fAge" class="sr">Сколько исполняется</label><input id="fAge" type="number" inputmode="numeric" min="1" max="120" placeholder="Сколько исполняется, например 19" style="max-width:320px"><p class="hint">Цифры встанут на торт и будут гореть.</p></div>
+          <div class="counter" id="cntRow"><div class="step" role="group" aria-labelledby="lCnd"><button type="button" id="minus" aria-label="Меньше свечей">−</button><output id="cnd">5</output><button type="button" id="plus" aria-label="Больше свечей">+</button></div><span class="hint" style="margin:0">Немного света значит многое.</span></div>
         </div>
         <div class="full"><label id="lMu">Музыка</label>
           <div class="tracks" id="tracks" role="radiogroup" aria-labelledby="lMu"></div>
@@ -380,9 +387,9 @@ textarea{min-height:120px;resize:vertical}
 <script>
 {
 const CAKES=[
-  {id:'choc',name:'Полночный шоколад',desc:'Насыщенный, роскошный и немного драматичный.',body:'#3e2116',hi:'#6e4330',shade:'#26130c',deep:'#170a06',top:'#3a1d12',topHi:'#6a3b27',pipe:'#4a2618',pipeHi:'#8a5a42',pipeSh:'#22100a',drop:'#0d0503',candle:'#8a2a3a',candleHi:'#c2566a',candleSh:'#4d1220'},
-  {id:'van',name:'Ванильная мечта',desc:'Вечная классика в праздничном наряде.',body:'#efe4cc',hi:'#fdf8ec',shade:'#cdbb98',deep:'#a8956f',top:'#f3ead7',topHi:'#fffcf3',pipe:'#f6eedb',pipeHi:'#ffffff',pipeSh:'#cbb791',drop:'#6b5534',candle:'#3a2119',candleHi:'#6e4634',candleSh:'#1c0f0a'},
-  {id:'berry',name:'Ягодное настроение',desc:'Яркий маленький праздник сам по себе.',body:'#ecc6c0',hi:'#fae6e2',shade:'#c4928b',deep:'#9c6b65',top:'#f3d8d3',topHi:'#fff3f0',pipe:'#f6dcd7',pipeHi:'#ffffff',pipeSh:'#c99791',drop:'#6b3c37',candle:'#7a2235',candleHi:'#b5536a',candleSh:'#40101c'}
+  {id:'choc',name:'Полночный шоколад',desc:'Насыщенный, роскошный и немного драматичный.',body:'#3e2116',hi:'#6e4330',shade:'#26130c',deep:'#170a06',top:'#3a1d12',topHi:'#6a3b27',pipe:'#4a2618',pipeHi:'#8a5a42',pipeSh:'#22100a',drop:'#0d0503',candle:'#8a2a3a',candleHi:'#c2566a',candleSh:'#4d1220',age:'#c9a24a'},
+  {id:'van',name:'Ванильная мечта',desc:'Вечная классика в праздничном наряде.',body:'#efe4cc',hi:'#fdf8ec',shade:'#cdbb98',deep:'#a8956f',top:'#f3ead7',topHi:'#fffcf3',pipe:'#f6eedb',pipeHi:'#ffffff',pipeSh:'#cbb791',drop:'#6b5534',candle:'#3a2119',candleHi:'#6e4634',candleSh:'#1c0f0a',age:'#4f9e98'},
+  {id:'berry',name:'Ягодное настроение',desc:'Яркий маленький праздник сам по себе.',body:'#ecc6c0',hi:'#fae6e2',shade:'#c4928b',deep:'#9c6b65',top:'#f3d8d3',topHi:'#fff3f0',pipe:'#f6dcd7',pipeHi:'#ffffff',pipeSh:'#c99791',drop:'#6b3c37',candle:'#7a2235',candleHi:'#b5536a',candleSh:'#40101c',age:'#7d2b40'}
 ];
 const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const candles=k=>k+' '+(k%10===1&&k%100!==11?'свеча':(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20)?'свечи':'свечей'));
@@ -390,7 +397,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:''};
-const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:'',p:[]};
+const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:'',p:[],a:''};
 let partner=false;
 
 /* ---------- cake drawing ---------- */
@@ -419,11 +426,17 @@ function cake(i,k,opt={}){
       deco+=a%3===0?P(x,y,s,'bb'):(a%3===1?P(x,y,s,'rs'):P(x,y-2,s,'sb'));
       if(a%4===0)deco+=`<path d="M${x+5} ${y-6} q9 -9 17 0 q-9 6 -17 0z" fill="url(#${u}lf)" stroke="#3f5a33" stroke-width=".5"/>`}}
   const n=Math.max(1,Math.min(k,15)),span=Math.min(2*rx-80,(n-1)*20);
-  for(let a=0;a<n;a++){const x=n===1?cx:cx-span/2+a*span/(n-1),y=top+((a%2)?5:-3),h=74;
+  const digits=opt.age?String(opt.age).split(''):null;
+  if(digits){const fs=digits.length>2?78:96,w=fs*.6,gap=4,tot=digits.length*w+(digits.length-1)*gap;
+    digits.forEach((d,a)=>{const x=cx-tot/2+w/2+a*(w+gap),y=top+8,h=Math.round(fs*.73)+2;
+      cands+=`<g><text x="${x}" y="${y}" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="url(#${u}sp)" stroke="#2a1a14" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">${esc(d)}</text><path d="M${x} ${y-h+2} v-8" stroke="#1d130e" stroke-width="1.6" stroke-linecap="round"/>`+
+      (opt.lit?`<g class="fw"><g class="flame" style="animation-delay:${-a*.31}s"><ellipse cx="${x}" cy="${y-h-20}" rx="11" ry="22" fill="url(#${u}g2)" opacity=".55"/><path d="M${x} ${y-h-40} C${x+7.5} ${y-h-26} ${x+7} ${y-h-11} ${x} ${y-h-8} C${x-7} ${y-h-11} ${x-7.5} ${y-h-26} ${x} ${y-h-40}z" fill="url(#${u}g)"/><ellipse cx="${x}" cy="${y-h-13}" rx="2.4" ry="4" fill="#5a78c8" opacity=".55"/></g></g>`:'')+
+      (opt.smoke?`<path class="smoke" style="animation-delay:${.2+a*.1}s" d="M${x} ${y-h-9} c-6 -10 6 -18 0 -28 c-6 -10 6 -16 0 -26" fill="none" stroke="#f4eee8" stroke-width="2.4" stroke-linecap="round" filter="url(#${u}bl1)"/>`:'')+`</g>`})}
+  else for(let a=0;a<n;a++){const x=n===1?cx:cx-span/2+a*span/(n-1),y=top+((a%2)?5:-3),h=74;
     cands+=`<g><ellipse cx="${x}" cy="${y+1}" rx="5" ry="1.8" fill="#000" opacity=".18"/><rect x="${x-3.4}" y="${y-h}" width="6.8" height="${h}" rx="1.6" fill="url(#${u}cd)"/><ellipse cx="${x}" cy="${y-h}" rx="3.4" ry="1.3" fill="${c.candleHi}"/><path d="M${x} ${y-h} q.6 -3 -.2 -6" stroke="#1d130e" stroke-width="1.3" fill="none" stroke-linecap="round"/>`+
     (opt.lit?`<g class="fw"><g class="flame" style="animation-delay:${-a*.23}s"><ellipse cx="${x}" cy="${y-h-14}" rx="9" ry="18" fill="url(#${u}g2)" opacity=".55"/><path d="M${x} ${y-h-31} C${x+6} ${y-h-20} ${x+5.5} ${y-h-8} ${x} ${y-h-6} C${x-5.5} ${y-h-8} ${x-6} ${y-h-20} ${x} ${y-h-31}z" fill="url(#${u}g)"/><ellipse cx="${x}" cy="${y-h-10}" rx="2" ry="3.4" fill="#5a78c8" opacity=".55"/></g></g>`:'')+
     (opt.smoke?`<path class="smoke" style="animation-delay:${.2+a*.08}s" d="M${x} ${y-h-7} c-6 -10 6 -18 0 -28 c-6 -10 6 -16 0 -26" fill="none" stroke="#f4eee8" stroke-width="2.4" stroke-linecap="round" filter="url(#${u}bl1)"/>`:'')+`</g>`}
-  return `<svg viewBox="${opt.vb||'0 0 400 360'}" preserveAspectRatio="xMidYMid ${opt.slice?'slice':'meet'}" role="img" aria-label="Торт «${esc(c.name)}», ${candles(n)}">
+  return `<svg viewBox="${opt.vb||'0 0 400 360'}" preserveAspectRatio="xMidYMid ${opt.slice?'slice':'meet'}" role="img" aria-label="Торт «${esc(c.name)}», ${digits?'свечи-цифры '+esc(opt.age):candles(n)}">
   <defs>
    <radialGradient id="${u}g" cx="50%" cy="78%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffe08a"/><stop offset=".75" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e8641a" stop-opacity=".2"/></radialGradient>
    <radialGradient id="${u}g2"><stop offset="0" stop-color="#ffcf70" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a20" stop-opacity="0"/></radialGradient>
@@ -438,6 +451,7 @@ function cake(i,k,opt={}){
    <radialGradient id="${u}rb" cx="35%" cy="30%"><stop offset="0" stop-color="#f06a7a"/><stop offset=".6" stop-color="#b3192f"/><stop offset="1" stop-color="#6d0c1c"/></radialGradient>
    <radialGradient id="${u}bb2" cx="35%" cy="30%"><stop offset="0" stop-color="#7f86b8"/><stop offset=".6" stop-color="#2d2f5e"/><stop offset="1" stop-color="#15162f"/></radialGradient>
    <linearGradient id="${u}st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b3132a"/></linearGradient>
+   <pattern id="${u}sp" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="12" height="12" fill="#fffaf2"/><rect width="6" height="12" fill="${c.age}"/></pattern>
    <filter id="${u}bl1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
    <filter id="${u}bl6" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
    <filter id="${u}ds" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="1.4" stdDeviation="1" flood-color="${c.drop}" flood-opacity=".45"/></filter>
@@ -491,21 +505,22 @@ $('#nav').addEventListener('click',()=>{if(cur==='home')go('cake');else if(BACK[
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 
 /* ---------- render ---------- */
+const candleText=()=>st.a?'свечи-цифры «'+st.a+'»':candles(st.k);
 function render(){
   const c=CAKES[st.c],name=st.n.trim()||'Алекс',date=fmt(st.d);
   $$('.pvName').forEach(e=>e.textContent=name);
   $$('.pvCakeName').forEach(e=>e.textContent=c.name);
-  $$('.pvLine').forEach(e=>e.textContent=candles(st.k)+(date?' · '+date.replace(/ \d{4}$/,''):''));
+  $$('.pvLine').forEach(e=>e.textContent=candleText()+(date?' · '+date.replace(/ \d{4}$/,''):''));
   $$('.pvLine2').forEach(e=>e.textContent='Желание, загаданное для тебя'+(date?' · '+date:''));
   $$('.pvLine3').forEach(e=>e.textContent=(date?date+' · ':'')+'За новую главу');
   $('#pMsg').textContent=st.m;
   $('#keep').firstChild.textContent=st.p.some(x=>x.id)&&CLOUD?'Смотреть фото ':'Продолжить волшебство ';
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
   $('.mFor').textContent='День рождения: '+name;
-  $('.mDesc').textContent=c.name+' · '+candles(st.k)+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото: '+st.p.length:'');
+  $('.mDesc').textContent=c.name+' · '+candleText()+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото: '+st.p.length:'');
   if(cur==='cake')$('#cards').innerHTML=CAKES.map((k,i)=>`<button class="card${i===st.c?' sel':''}" role="radio" aria-checked="${i===st.c}" data-i="${i}"><span class="badge">Ваш выбор</span><div class="pic">${cake(i,5,{vb:'40 60 320 290',slice:1})}</div><div class="row"><span class="num">0${i+1}</span><span class="nm">${esc(k.name)}</span><span class="radio"></span></div><p>${esc(k.desc)}</p></button>`).join('');
-  if(cur==='personal')$('#pvCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1});
-  if(cur==='share')$('#shCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1});
+  if(cur==='personal')$('#pvCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
+  if(cur==='share')$('#shCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
   if(cur==='home')$('#heroCake').innerHTML=cake(1,5,{vb:'0 40 400 320',slice:1});
 }
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){st.c=+b.dataset.i;render()}});
@@ -516,6 +531,12 @@ fD.value=st.d;fM.value=st.m;
 let t;
 const live=()=>{st.n=fN.value;st.d=fD.value;st.m=fM.value;clearTimeout(t);t=setTimeout(render,60);if(st.n.trim())$('#eName').textContent=''};
 [fN,fD,fM].forEach(f=>f.addEventListener('input',live));
+function setMode(m){if(m&&!st.a)st.a=String(Math.max(1,Math.min(120,+$('#fAge').value||19)));if(!m)st.a='';
+  $('#fAge').value=st.a||$('#fAge').value;$('#ageRow').hidden=!m;$('#cntRow').hidden=!!m;
+  $$('#seg button').forEach(b=>{const on=+b.dataset.cm===(m?1:0);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});render()}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b)setMode(+b.dataset.cm)});
+$('#fAge').addEventListener('input',()=>{const v=parseInt($('#fAge').value,10);st.a=v>=1&&v<=120?String(v):'';if(st.a)render()});
+$$('#seg button').forEach(b=>{const on=b.dataset.cm==='0';b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
 const setK=v=>{st.k=Math.max(1,Math.min(15,v));$('#cnd').textContent=st.k;render()};
 $('#minus').addEventListener('click',()=>setK(st.k-1));
 $('#plus').addEventListener('click',()=>setK(st.k+1));
@@ -553,7 +574,7 @@ async function shortLink(tok){
 }
 $('#create').addEventListener('click',async()=>{
   const cb=$('#create');if(cb.disabled)return;cb.disabled=true;const lbl=cb.firstChild.textContent;cb.firstChild.textContent='Создаём ссылку… ';
-  const tok=await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,u:st.u,s:st.u===4?st.s:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
+  const tok=await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,a:st.a,u:st.u,s:st.u===4?st.s:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
   const url=(await shortLink(tok))||(HOSTED?BASE+'?w='+tok:BASE+'#'+tok);
   cb.disabled=false;cb.firstChild.textContent=lbl;
   $('#link').value=url;
@@ -568,7 +589,7 @@ $('#editAgain').addEventListener('click',()=>{close();go('personal')});
 function startWish(){
   go('wish');
   $('#scene').classList.remove('out');$('#wCake').classList.remove('blown');
-  $('#wCake').innerHTML=cake(st.c,st.k,{lit:1,smoke:1,vb:innerWidth<860?'10 40 380 320':'-80 20 560 330'});
+  $('#wCake').innerHTML=cake(st.c,st.k,{age:st.a,lit:1,smoke:1,vb:innerWidth<860?'10 40 380 320':'-80 20 560 330'});
   $('#wTitle').textContent='Закрой глаза. Загадай желание.';
   $('#blow').firstChild.textContent='Задуть свечи ';
   $('#wHint').textContent='Не торопись. Этот момент только твой.';
@@ -780,7 +801,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
