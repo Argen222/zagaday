@@ -487,7 +487,7 @@ function go(id,push=true){
   cur=id;if(id!=='wish')stopMic();
   if(id!=='wish'&&id!=='party'&&id!=='photos'){music.stop();previewing=-1}
   if(id!=='photos')stopShow();
-  if(id==='personal')renderPh();
+  if(id==='personal'){renderPh();music.prepare()}
   if(id==='personal')renderTracks();
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.body.classList.toggle('dark',id==='wish'||id==='photos');
@@ -610,7 +610,7 @@ const ytId=u=>{const m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\
 const songLabel=u=>{if(ytId(u))return 'YouTube';try{return decodeURIComponent(new URL(u).pathname.split('/').pop())||new URL(u).host}catch(e){return u}};
 /* one <audio> element plays everything: phones unlock it on the first tap, and it ignores the iPhone silent switch */
 const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const SILENT='data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 const custom={el:null,
   start(){this.stop();const u=st.s;if(!u)return Promise.reject();const id=ytId(u);
     if(id){const f=document.createElement('iframe');f.className='yt';f.allow='autoplay';f.title='Музыка';
@@ -643,7 +643,7 @@ function voice(c,out,m,at,d,v,inst){const o=c.createOscillator(),g=c.createGain(
   const att=inst==='pad'?.6:.008;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+att);g.gain.exponentialRampToValueAtTime(.0001,at+d);
   o.connect(g);g.connect(out);o.start(at);o.stop(at+d+.05);
   if(inst==='box'||inst==='bell'){const o2=c.createOscillator(),g2=c.createGain();o2.frequency.value=f*(inst==='bell'?2.76:4);g2.gain.setValueAtTime(v*.35,at);g2.gain.exponentialRampToValueAtTime(.0001,at+d*.35);o2.connect(g2);g2.connect(out);o2.start(at);o2.stop(at+d)}}
-const rendered={};
+const rendered={},ready={};
 function renderTrack(t){
   if(rendered[t])return rendered[t];
   const sc=score(t),sr=22050,Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -651,17 +651,39 @@ function renderTrack(t){
   const c=new Off(1,Math.ceil(sr*sc.len),sr),out=c.createGain();out.gain.value=.9;out.connect(c.destination);
   // notes that ring past the loop end wrap to the start, so the loop is seamless
   for(const[m,at,d,v,i]of sc.notes){voice(c,out,m,at,d,v,i);if(at+d>sc.len+.05)voice(c,out,m,0,at+d-sc.len,v*.4,i)}
-  return rendered[t]=c.startRendering().then(buf=>URL.createObjectURL(wav(buf)));
+  return rendered[t]=c.startRendering().then(buf=>ready[t]=URL.createObjectURL(wav(buf)));
 }
-const music={track:0,unlocked:false,
-  unlock(){ // must run inside a tap
-    if(!this.unlocked){this.unlocked=true;player.src=SILENT;player.play().then(()=>player.pause()).catch(()=>{this.unlocked=false})}
-    if(st.u&&st.u<4)renderTrack(st.u).catch(()=>{});
+/* Phones only allow sound that starts inside a tap. So the tap on "Задуть свечи" starts the track muted,
+   and blowing out the candles just unmutes it: no new permission is needed at that moment. */
+const srcFor=t=>t===4?(ytId(st.s)?'':st.s):(ready[t]||'');
+const music={track:0,primed:'',
+  prepare(){[1,2,3].forEach(t=>renderTrack(t).catch(()=>{}))},
+  unlock(){ // runs inside the tap on "Задуть свечи"
+    const u=st.u?srcFor(st.u):'';
+    this.primed=u||SILENT;
+    player.loop=true;player.muted=true;player.src=this.primed;
+    player.play().catch(()=>{this.primed=''});
+    if(st.u&&st.u<4&&!u)renderTrack(st.u).catch(()=>{});
   },
-  play(t){this.stop();if(!t)return;this.track=t;
+  reveal(){ // after the candles are out
+    const t=st.u;if(!t)return;
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    const go=t===4?custom.start():renderTrack(t).then(u=>{if(this.track!==t)return;player.loop=true;player.src=u;return player.play()});
-    go.catch(()=>{if(this.track===t){this.track=0;showMute()}});
+    if(t===4&&ytId(st.s)){this.track=4;custom.start();showMute();return}
+    const u=srcFor(t);this.track=t;
+    const fail=()=>{if(this.track===t){this.track=0;showMute();toast('Нажмите «Включить музыку»')}};
+    if(u&&this.primed===u){player.currentTime=0;player.muted=false;if(player.paused)player.play().catch(fail)}
+    else if(u){player.muted=false;player.loop=true;player.src=u;player.play().catch(fail)}
+    else renderTrack(t).then(x=>{if(this.track!==t)return;player.muted=false;player.src=x;return player.play()}).catch(fail);
+    showMute();
+  },
+  play(t){ // from a tap: preview buttons and the music toggle
+    this.stop();if(!t)return;this.track=t;
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    if(t===4&&ytId(st.s)){custom.start();return}
+    const fail=()=>{if(this.track===t){this.track=0;showMute()}};
+    const u=srcFor(t);player.muted=false;player.loop=true;
+    if(u){player.src=u;player.play().catch(fail)}
+    else renderTrack(t).then(x=>{if(this.track!==t)return;player.src=x;return player.play()}).catch(fail);
   },
   stop(){custom.stop();this.track=0;try{player.pause()}catch(e){}}
 };
@@ -674,7 +696,7 @@ function renderTracks(){
 $('#tracks').addEventListener('click',e=>{
   if(e.target.closest('#addSong')){$('#own').hidden=false;$('#fSong').value=st.s||'';$('#fSong').focus();return}
   const pb=e.target.closest('[data-p]');
-  if(pb){const i=+pb.dataset.p;music.unlock();if(previewing===i){music.stop();previewing=-1}else{music.play(i);previewing=i}st.u=i;renderTracks();render();return}
+  if(pb){const i=+pb.dataset.p;if(previewing===i){music.stop();previewing=-1}else{music.play(i);previewing=i}st.u=i;renderTracks();render();return}
   const t=e.target.closest('[data-t]');if(t){st.u=+t.dataset.t;if(previewing>=0&&previewing!==st.u){music.stop();previewing=-1}renderTracks();render()}
 });
 function addSong(){
@@ -742,7 +764,7 @@ function blowOut(){
   b.dataset.done='1';$('#nomic').hidden=true;$('#meter').classList.remove('on');
   $('#wCake').style.setProperty('--w',0);
   $('#wCake').classList.add('blown');$('#scene').classList.add('out');
-  if(st.u){music.play(st.u);showMute()}
+  music.reveal();
   setTimeout(()=>{
     $('#wTitle').textContent='Желание загадано. Волшебство уже в пути.';
     $('#wSub').textContent='Сохрани это чувство.';
@@ -801,7 +823,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;if(st.u&&st.u<4)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
