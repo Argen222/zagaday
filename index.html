@@ -140,7 +140,8 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 #photos h1{color:#f6eee3}
 .ytbox{position:relative;z-index:1;max-width:420px;margin:18px auto 0;text-align:center}
 .ytbox p{margin:0 0 8px}
-.ytv{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:4px;background:#000}
+.ytv{display:block;width:100%;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000}
+.ytv iframe{width:100%;height:100%;border:0;display:block}
 .yt{position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none;border:0}
 .play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;flex:none;font-size:11px}
 .trk.playing .play{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -284,7 +285,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
             <p class="hint" id="songUp" style="margin:0 0 12px">Самый надёжный способ: песня заиграет на любом телефоне.</p>
             <label for="fSong">Или ссылка на песню</label>
             <div class="linkrow" style="margin:0"><input id="fSong" type="url" inputmode="url" placeholder="https://youtu.be/… или ссылка на mp3"><button type="button" class="btn" id="songOk">Добавить</button></div>
-            <p class="hint">Ссылка на YouTube или прямая ссылка на mp3-файл. YouTube на телефонах включается кнопкой в плеере, сам не запускается.</p>
+            <p class="hint">Ссылка на YouTube или прямая ссылка на mp3-файл. YouTube включится сам на Android; на iPhone иногда нужно нажать ▶ в плеере. Загруженный mp3 играет везде.</p>
             <p class="err" id="eSong"></p>
           </div>
           <p class="hint">Заиграет, когда свечи будут задуты.</p>
@@ -515,7 +516,7 @@ let cur='home';
 function go(id,push=true){
   if(id==='home'&&partner){partner=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   cur=id;if(id!=='wish')stopMic();
-  if(id!=='wish'&&id!=='party'&&id!=='photos'){music.stop();previewing=-1}
+  if(id!=='wish'&&id!=='party'&&id!=='photos'){music.stop();previewing=-1;if(id!=='personal')yt.destroy()}
   if(id!=='photos')stopShow();
   if(id==='personal'){renderPh();music.prepare()}
   if(id==='personal')renderTracks();
@@ -629,6 +630,7 @@ $('#editAgain').addEventListener('click',()=>{close();go('personal')});
 
 /* ---------- partner ---------- */
 function startWish(){
+  if(st.u===4&&ytId(st.s))yt.load(ytId(st.s));else yt.destroy();
   go('wish');
   $('#scene').classList.remove('out');$('#wCake').classList.remove('blown');
   $('#wCake').innerHTML=cake(st.c,st.k,{age:st.a,lit:1,smoke:1,vb:innerWidth<860?'10 40 380 320':'-80 20 560 330'});
@@ -653,14 +655,35 @@ const songLabel=u=>{if(ytId(u))return 'YouTube';if(/res\.cloudinary\.com/.test(u
 /* one <audio> element plays everything: phones unlock it on the first tap, and it ignores the iPhone silent switch */
 const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
 const SILENT='data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
-const custom={el:null,
-  start(){this.stop();const u=st.s;if(!u)return Promise.reject();const id=ytId(u);
-    if(id){const f=document.createElement('iframe');f.className='ytv';f.allow='autoplay; encrypted-media';f.title='Песня';f.setAttribute('allowfullscreen','');
-      f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'&playsinline=1';
-      const box=document.createElement('div');box.className='ytbox';box.innerHTML='<p class="small">Песня для тебя · нажми ▶, если не заиграла</p>';box.append(f);
-      $('#party .party').insertBefore(box,$('#keep'));this.el=box;return Promise.resolve()}
-    player.loop=true;player.src=u;return player.play()},
-  stop(){if(this.el){this.el.remove();this.el=null}}
+/* YouTube: the player is built in advance (IFrame API), started muted inside the tap on "Задуть свечи"
+   and unmuted when the candles go out. Android allows that; iPhone may still ask for a tap on ▶. */
+const yt={p:null,ready:false,id:'',box:null,
+  load(id){
+    if(this.id===id&&this.box)return;this.destroy();this.id=id;
+    const box=document.createElement('div');box.className='ytbox';box.innerHTML='<p class="small" id="ytHint">Песня для тебя</p><div class="ytv"><div id="ytp"></div></div>';
+    $('#party .party').insertBefore(box,$('#keep'));this.box=box;
+    const make=()=>{this.p=new YT.Player('ytp',{videoId:id,width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
+      playerVars:{playsinline:1,loop:1,playlist:id,controls:1,rel:0,modestbranding:1},
+      events:{onReady:()=>{this.ready=true}}})};
+    if(window.YT&&YT.Player)make();
+    else{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();make()};
+      if(!document.querySelector('script[data-yt]')){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.dataset.yt='1';document.head.append(sc)}}
+  },
+  prime(){if(this.ready){try{this.p.mute();this.p.playVideo()}catch(e){}}}, // inside the tap
+  reveal(){
+    if(!this.ready){setTimeout(()=>this.ready&&this.reveal(),800);return}
+    try{this.p.seekTo(0,true);this.p.unMute();this.p.setVolume(100);this.p.playVideo()}catch(e){}
+    setTimeout(()=>{let ok=false;try{ok=this.p.getPlayerState()===1&&!this.p.isMuted()}catch(e){}
+      const h=document.getElementById('ytHint');if(h)h.textContent=ok?'Песня для тебя':'Песня для тебя · нажми ▶, чтобы включить звук'},1500);
+  },
+  pause(){try{this.p&&this.p.pauseVideo()}catch(e){}},
+  destroy(){try{this.p&&this.p.destroy()}catch(e){}if(this.box)this.box.remove();this.p=null;this.ready=false;this.box=null;this.id=''}
+};
+const custom={
+  start(){const u=st.s;if(!u)return Promise.reject();const id=ytId(u);
+    if(id){yt.load(id);yt.reveal();return Promise.resolve()}
+    player.loop=true;player.muted=false;player.src=u;return player.play()},
+  stop(){yt.pause()}
 };
 const N=m=>440*2**((m-69)/12);
 function score(t){ // returns {len, notes:[midi,start,dur,vol,inst]}
@@ -703,6 +726,7 @@ const srcFor=t=>t===4?(ytId(st.s)?'':st.s):(ready[t]||'');
 const music={track:0,primed:'',
   prepare(){[1,2,3].forEach(t=>renderTrack(t).catch(()=>{}))},
   unlock(){ // runs inside the tap on "Задуть свечи"
+    if(st.u===4&&ytId(st.s))yt.prime();
     const u=st.u?srcFor(st.u):'';
     this.primed=u||SILENT;
     player.loop=true;player.muted=true;player.src=this.primed;
@@ -712,7 +736,7 @@ const music={track:0,primed:'',
   reveal(){ // after the candles are out
     const t=st.u;if(!t)return;
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    if(t===4&&ytId(st.s)){this.track=4;custom.start();showMute();return}
+    if(t===4&&ytId(st.s)){this.track=4;yt.load(ytId(st.s));yt.reveal();showMute();return}
     const u=srcFor(t);this.track=t;
     const fail=()=>{if(this.track===t){this.track=0;showMute();toast('Нажмите «Включить музыку»')}};
     if(u&&this.primed===u){player.currentTime=0;player.muted=false;if(player.paused)player.play().catch(fail)}
