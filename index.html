@@ -297,7 +297,8 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
         </div>
         <div class="full loc"><label>Куда прийти <span class="muted" style="font-weight:400">(необязательно)</span></label>
           <div class="fields">
-            <div><label for="fPlace" class="sub">Место</label><input id="fPlace" maxlength="60" placeholder="Например, кафе «Навват»"></div>
+            <div class="full"><label for="fPlace" class="sub">Место</label><input id="fPlace" maxlength="60" placeholder="Например, кафе «Навват»"></div>
+            <div><label for="fDay" class="sub">Дата встречи</label><input id="fDay" type="date"></div>
             <div><label for="fTime" class="sub">Время</label><input id="fTime" type="time"></div>
             <div class="full"><label for="fAddr" class="sub">Адрес</label><input id="fAddr" maxlength="120" placeholder="Город, улица, дом"></div>
             <div class="full"><label for="fMap" class="sub">Ссылка на карту</label><div class="mapin"><input id="fMap" inputmode="url" maxlength="400" placeholder="Вставьте ссылку из 2ГИС, Google или Яндекс Карт"><button type="button" id="pasteMap">Вставить</button></div>
@@ -435,8 +436,9 @@ const candles=k=>k+' '+(k%10===1&&k%100!==11?'свеча':(k%10>=2&&k%10<=4&&(k%
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const fmt=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:''};
-const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:'',sn:'',p:[],a:'',l:{n:'',a:'',t:'',m:''}};
+const st={c:1,n:'',d:today(),m:'Пусть впереди будет больше приключений, больше смеха и год такой же чудесный, как ты. Я так рад, что ты есть в моей жизни.',k:5,u:1,s:'',sn:'',p:[],a:'',l:{n:'',a:'',t:'',m:'',dd:''}};
 let partner=false;
 
 /* ---------- cake drawing ---------- */
@@ -547,7 +549,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 const hasLoc=()=>!!(st.l.n.trim()||st.l.a.trim()||st.l.m);
 function renderInvite(){
   const box=$('#invite');box.hidden=!hasLoc();if(box.hidden)return;
-  const date=fmt(st.d);$('#iWhen').textContent=[date,st.l.t].filter(Boolean).join(' · ');
+  const date=st.l.dd?WD[new Date(st.l.dd+'T12:00').getDay()]+', '+fmt(st.l.dd):'';$('#iWhen').innerHTML=[date,st.l.t?'в '+st.l.t:''].filter(Boolean).map(x=>'<span style="white-space:nowrap">'+esc(x)+'</span>').join(' · ');
   $('#iPlace').textContent=st.l.n||st.l.a;$('#iAddr').textContent=st.l.n?st.l.a:'';$('#iAddr').hidden=!(st.l.n&&st.l.a);
   const q=encodeURIComponent([st.l.n,st.l.a].filter(Boolean).join(', ')),links=[];
   if(st.l.m)links.push(['Открыть на карте',st.l.m]);
@@ -586,7 +588,7 @@ function setMode(m){if(m&&!st.a)st.a=String(Math.max(1,Math.min(120,+$('#fAge').
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b)setMode(+b.dataset.cm)});
 $('#fAge').addEventListener('input',()=>{const v=parseInt($('#fAge').value,10);st.a=v>=1&&v<=120?String(v):'';if(st.a)render()});
 $$('#seg button').forEach(b=>{const on=b.dataset.cm==='0';b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
-[['#fPlace','n'],['#fAddr','a'],['#fTime','t']].forEach(([sel,k])=>$(sel).addEventListener('input',()=>{st.l[k]=$(sel).value.trim();render()}));
+[['#fPlace','n'],['#fAddr','a'],['#fTime','t'],['#fDay','dd']].forEach(([sel,k])=>$(sel).addEventListener('input',()=>{st.l[k]=$(sel).value.trim();render()}));
 const pickUrl=t=>{const m=String(t||'').match(/https:\/\/[^\s"'<>]+/);return m?m[0].replace(/[.,;)]+$/,'').slice(0,300):''};
 function setMap(v){st.l.m=pickUrl(v);const h=$('#mapOk');
   if(st.l.m){h.textContent='Ссылка добавлена: у именинника будет кнопка «Открыть на карте».';h.classList.add('ok')}
@@ -930,7 +932,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
