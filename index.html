@@ -129,13 +129,20 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 .ph .add{aspect-ratio:1;border:1px dashed #c9b6a2;border-radius:3px;background:#fffdf9;color:var(--acc);font-size:13px;display:grid;place-content:center;gap:2px;text-align:center}
 .ph .add i{font-style:normal;font-size:28px;line-height:1}
 /* slideshow */
-.show{position:relative;max-width:980px;margin:26px auto 0;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#0c0806}
-.show figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.2s ease}
-.show figure.on{opacity:1}
-.show figure img{width:100%;height:100%;object-fit:contain;transform:scale(1.04);transition:transform 6s ease-out}
-.show figure.on img{transform:scale(1)}
-.show figure .bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(24px) brightness(.45)}
-.show figure img{position:relative}
+.wall{position:relative;margin:26px calc(50% - 50vw) 0;width:100vw;padding:10px 0;background:#2a1a12;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.row{display:flex;gap:10px;width:max-content;animation:roll var(--d,40s) linear infinite}
+.row.r{animation-direction:reverse}
+.wall:active .row{animation-play-state:paused}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tile{flex:none;height:clamp(96px,15vh,200px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#140c08;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,6,4,.94);display:grid;place-items:center}
+.lbm{width:100%;height:100%;display:grid;place-items:center;padding:56px 12px}
+.lbm img,.lbm video{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.lbx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.lb .snav{z-index:3}
+.ph .t video{width:100%;height:100%;object-fit:cover;display:block}
+.ph .t .vb{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:8px;background:rgba(30,20,16,.7);color:#fff;font-size:11px}
 .snav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,14,11,.55);color:#f3ebe0;font-size:20px;z-index:2}
 .snav.p{left:12px}.snav.n{right:12px}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
@@ -214,7 +221,6 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   footer{grid-template-columns:1fr;text-align:left;gap:4px}
   .fields{grid-template-columns:minmax(0,1fr)}
   .scene{aspect-ratio:19/16}
-  .show{aspect-ratio:4/5}
   .bar .btn,.two .btn{width:100%}
   .actions{grid-template-columns:minmax(0,1fr)}
   main{padding-top:30px}
@@ -307,10 +313,10 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
           </div>
           <p class="hint">Именинник увидит место и время в поздравлении и сможет открыть маршрут.</p>
         </div>
-        <div class="full"><label>Фотографии</label>
+        <div class="full"><label>Фото и видео</label>
           <div class="ph" id="ph"></div>
-          <input type="file" id="fPh" accept="image/*" multiple hidden>
-          <p class="hint">До 10 фото. Именинник увидит их слайд-шоу в самом конце.</p>
+          <input type="file" id="fPh" accept="image/*,video/*" multiple hidden>
+          <p class="hint">До 20 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.</p>
         </div>
       </div>
       <button class="btn wide" type="submit" style="margin-top:28px">Зажечь свечи <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
@@ -361,9 +367,10 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   <p class="eyebrow">05 / Твои моменты</p>
   <h1>Несколько тёплых воспоминаний.</h1>
   <p class="muted" style="color:#c8b9a8">Для тебя, с любовью.</p>
-  <div class="show" id="show" aria-roledescription="слайд-шоу"><button class="snav p" id="sPrev" aria-label="Предыдущее фото">‹</button><button class="snav n" id="sNext" aria-label="Следующее фото">›</button></div>
-  <div class="dots" id="dots"></div>
+  <div class="wall" id="wall" aria-label="Фото и видео"></div>
+  <p class="muted" style="color:#8f7f70;font-size:12px;margin-top:10px">Нажми на кадр, чтобы открыть его целиком.</p>
   <button class="btn" data-go="party" style="margin-top:26px;min-width:280px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#f4eee8">← Перечитать поздравление</button><br>
+  <div class="lb" id="lb" hidden role="dialog" aria-label="Просмотр"><div class="lbm" id="lbm"></div><button class="snav p" id="sPrev" aria-label="Предыдущий кадр">‹</button><button class="snav n" id="sNext" aria-label="Следующий кадр">›</button><button class="lbx" id="lbx" aria-label="Закрыть">×</button></div>
   <button class="btn light" data-go="home" style="margin-top:12px;min-width:280px">Создать своё поздравление <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><br>
   <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
 </section>
@@ -568,7 +575,7 @@ function render(){
   $('#keep').firstChild.textContent=st.p.some(x=>x.id)&&CLOUD?'Смотреть фото ':'Продолжить волшебство ';
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
   $('.mFor').textContent='День рождения: '+name;
-  $('.mDesc').textContent=c.name+' · '+candleText()+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото: '+st.p.length:'')+(hasLoc()?' · Место: '+(st.l.n||st.l.a):'');
+  $('.mDesc').textContent=c.name+' · '+candleText()+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото и видео: '+st.p.length:'')+(hasLoc()?' · Место: '+(st.l.n||st.l.a):'');
   if(cur==='cake')$('#cards').innerHTML=CAKES.map((k,i)=>`<button class="card${i===st.c?' sel':''}" role="radio" aria-checked="${i===st.c}" data-i="${i}"><span class="badge">Ваш выбор</span><div class="pic">${cake(i,5,{vb:'40 60 320 290',slice:1})}</div><div class="row"><span class="num">0${i+1}</span><span class="nm">${esc(k.name)}</span><span class="radio"></span></div><p>${esc(k.desc)}</p></button>`).join('');
   if(cur==='personal')$('#pvCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
   if(cur==='share')$('#shCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
@@ -822,47 +829,61 @@ $$('.mute').forEach(m=>m.addEventListener('click',()=>{if(music.track)music.stop
 
 /* ---------- photos: stored on Cloudinary (unsigned upload), only their ids travel in the link ---------- */
 const CLOUD='kuuvqvd6',PRESET='zagaday'; // Cloudinary cloud name and unsigned upload preset
-const phUrl=(id,w)=>'https://res.cloudinary.com/'+CLOUD+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+id;
+const isVid=id=>/^vid\//.test(id),vId=id=>id.slice(4);
+const phUrl=(id,w)=>isVid(id)?'https://res.cloudinary.com/'+CLOUD+'/video/upload/so_0,c_limit,w_'+w+'/'+vId(id)+'.jpg':'https://res.cloudinary.com/'+CLOUD+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+id;
+const vdUrl=(id,w)=>'https://res.cloudinary.com/'+CLOUD+'/video/upload/q_auto,c_limit,w_'+w+'/'+vId(id)+'.mp4';
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
   img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};
   img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
-function upload(blob,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest(),f=new FormData();f.append('file',blob,'photo.jpg');f.append('upload_preset',PRESET);
-  x.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload');x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
-  x.onload=()=>{try{const r=JSON.parse(x.responseText);r.public_id?ok(r.public_id+(r.format?'.'+r.format:'')):no()}catch(e){no()}};x.onerror=no;x.send(f)})}
+function upload(blob,onp,video){return new Promise((ok,no)=>{const x=new XMLHttpRequest(),f=new FormData();f.append('file',blob,video?(blob.name||'video.mp4'):'photo.jpg');f.append('upload_preset',PRESET);
+  x.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD+(video?'/video/upload':'/image/upload'));x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
+  x.onload=()=>{try{const r=JSON.parse(x.responseText);r.public_id?ok(video?'vid/'+r.public_id:r.public_id+(r.format?'.'+r.format:'')):no()}catch(e){no()}};x.onerror=no;x.send(f)})}
 function renderPh(){
-  $('#ph').innerHTML=st.p.map((x,i)=>`<div class="t${x.up?' up':''}${x.bad?' bad':''}" style="--pr:${Math.round((x.pr||0)*100)}%"><img alt="Фото ${i+1}" src="${x.local||phUrl(x.id,300)}"><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото ${i+1}">×</button></div>`).join('')+
-    (st.p.length<10?`<button type="button" class="add" id="addPh"><i>+</i>Добавить фото</button>`:'');
+  $('#ph').innerHTML=st.p.map((x,i)=>{const v=x.vid||(x.id&&isVid(x.id));const m=v&&x.local?`<video src="${x.local}#t=0.1" muted playsinline preload="metadata"></video>`:`<img alt="Кадр ${i+1}" src="${x.local||phUrl(x.id,300)}">`;
+    return `<div class="t${x.up?' up':''}${x.bad?' bad':''}" style="--pr:${Math.round((x.pr||0)*100)}%">${m}${v?'<span class="vb">▶ видео</span>':''}<button type="button" class="x" data-rm="${i}" aria-label="Убрать кадр ${i+1}">×</button></div>`}).join('')+
+    (st.p.length<20?`<button type="button" class="add" id="addPh"><i>+</i>Фото или видео</button>`:'');
 }
 $('#ph').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]');if(rm){const x=st.p.splice(+rm.dataset.rm,1)[0];if(x&&x.local)URL.revokeObjectURL(x.local);renderPh();render();return}
   if(e.target.closest('#addPh')){if(!CLOUD||!PRESET){toast('Загрузка фото ещё не настроена');return}$('#fPh').click()}
 });
 $('#fPh').addEventListener('change',async e=>{
-  const files=[...e.target.files].filter(f=>f.type.startsWith('image/')).slice(0,10-st.p.length);e.target.value='';
-  for(const f of files){const x={local:URL.createObjectURL(f),up:true,pr:0};st.p.push(x);renderPh();
-    shrink(f).then(b=>upload(b,pr=>{x.pr=pr;renderPh()})).then(id=>{x.id=id;x.up=false;renderPh();render()}).catch(()=>{x.up=false;x.bad=true;renderPh();toast('Одно фото не загрузилось. Удалите его и попробуйте снова.')})}
+  let files=[...e.target.files].filter(f=>/^(image|video)\//.test(f.type));e.target.value='';
+  const big=files.filter(f=>f.type.startsWith('video/')&&f.size>100e6);if(big.length)toast('Видео больше 100 МБ не загрузится. Обрежьте его и попробуйте снова.');
+  files=files.filter(f=>!big.includes(f)).slice(0,20-st.p.length);
+  for(const f of files){const vid=f.type.startsWith('video/');const x={local:URL.createObjectURL(f),up:true,pr:0,vid};st.p.push(x);renderPh();
+    (vid?Promise.resolve(f):shrink(f)).then(b=>upload(b,pr=>{x.pr=pr;renderPh()},vid)).then(id=>{x.id=id;x.up=false;renderPh();render()}).catch(()=>{x.up=false;x.bad=true;renderPh();toast((vid?'Видео':'Фото')+' не загрузилось. Удалите его и попробуйте снова.')})}
 });
 const busy=()=>st.p.some(x=>x.up);
-/* slideshow */
-let si=0,stimer=0;
+/* film wall: rows of frames drifting sideways, videos play muted inside; tap opens a frame */
+let si=0,stimer=0,wallIO=null;
+document.body.append($('#lb')); // fixed overlay must not sit inside an animated screen
+const media=()=>st.p.filter(x=>x.id);
+function tileHtml(x,i){return `<button type="button" class="tile" data-s="${i}" aria-label="Открыть кадр ${i+1}">`+(isVid(x.id)?`<video muted loop playsinline preload="none" poster="${phUrl(x.id,480)}" data-src="${vdUrl(x.id,480)}"></video>`:`<img alt="" loading="lazy" src="${phUrl(x.id,600)}">`)+`</button>`}
 function startShow(){
-  const ids=st.p.filter(x=>x.id);
-  $('#show').querySelectorAll('figure').forEach(f=>f.remove());
-  ids.forEach((x,i)=>{const f=document.createElement('figure');const bg=document.createElement('div');bg.className='bg';bg.style.backgroundImage='url("'+phUrl(x.id,600)+'")';const im=new Image();im.alt='Фото '+(i+1);im.src=phUrl(x.id,1600);f.append(bg,im);$('#show').prepend(f)});
-  $('#dots').innerHTML=ids.map((_,i)=>`<button aria-label="Фото ${i+1}" data-s="${i}"></button>`).join('');
-  $('#sPrev').hidden=$('#sNext').hidden=ids.length<2;
-  si=0;showAt(0);
+  const ids=media(),n=ids.length,w=$('#wall');if(!n){w.innerHTML='';return}
+  const rows=n<3?n:(n>=8?4:3),per=[...Array(rows)].map(()=>[]);
+  ids.forEach((x,i)=>per[i%rows].push(i));
+  w.innerHTML=per.map((r,k)=>{let seq=r.slice();let j=k;while(seq.length<6){seq.push(j%n);j+=rows>1?rows-1||1:1}
+    const one=seq.map(i=>tileHtml(ids[i],i)).join('');return `<div class="row${k%2?' r':''}" style="--d:${seq.length*5+k*3}s">${one+one}</div>`}).join('');
+  if(wallIO)wallIO.disconnect();
+  wallIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{root:w}):null;
+  w.querySelectorAll('video').forEach(v=>{if(wallIO)wallIO.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}});
 }
-function showAt(i){const fs=[...$('#show').querySelectorAll('figure')].reverse(),n=fs.length;if(!n)return;si=(i+n)%n;
-  fs.forEach((f,j)=>f.classList.toggle('on',j===si));$$('#dots button').forEach((d,j)=>d.classList.toggle('on',j===si));
-  clearTimeout(stimer);if(n>1)stimer=setTimeout(()=>showAt(si+1),4500)}
-function stopShow(){clearTimeout(stimer)}
+function showAt(i){const ids=media(),n=ids.length;if(!n)return;si=(i+n)%n;const x=ids[si];
+  $('#lbm').innerHTML=isVid(x.id)?`<video src="${vdUrl(x.id,1080)}" poster="${phUrl(x.id,1080)}" playsinline controls autoplay muted loop></video>`:`<img alt="Кадр ${si+1}" src="${phUrl(x.id,1600)}">`;
+  $('#sPrev').hidden=$('#sNext').hidden=n<2;$('#lb').hidden=false;
+  clearTimeout(stimer);if(n>1&&!isVid(x.id))stimer=setTimeout(()=>showAt(si+1),5000)}
+function closeLb(){clearTimeout(stimer);$('#lb').hidden=true;$('#lbm').innerHTML=''}
+function stopShow(){closeLb();if(wallIO)wallIO.disconnect();$$('#wall video').forEach(v=>v.pause())}
+$('#wall').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)showAt(+t.dataset.s)});
 $('#sPrev').addEventListener('click',()=>showAt(si-1));
 $('#sNext').addEventListener('click',()=>showAt(si+1));
-$('#dots').addEventListener('click',e=>{const d=e.target.closest('[data-s]');if(d)showAt(+d.dataset.s)});
-document.addEventListener('keydown',e=>{if(cur!=='photos')return;if(e.key==='ArrowLeft')showAt(si-1);if(e.key==='ArrowRight')showAt(si+1)});
-let tx=0;$('#show').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
-$('#show').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)showAt(si+(d<0?1:-1))});
+$('#lbx').addEventListener('click',closeLb);
+$('#lb').addEventListener('click',e=>{if(e.target===$('#lb')||e.target===$('#lbm'))closeLb()});
+document.addEventListener('keydown',e=>{if(cur!=='photos'||$('#lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')showAt(si-1);if(e.key==='ArrowRight')showAt(si+1)});
+let tx=0;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)showAt(si+(d<0?1:-1))});
 $('#keep').addEventListener('click',()=>{if(st.p.some(x=>x.id)&&CLOUD){go('photos');startShow()}else go('home')});
 
 /* microphone: blow ~2 seconds and the candles go out */
@@ -932,7 +953,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,20).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
