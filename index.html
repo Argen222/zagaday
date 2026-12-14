@@ -322,7 +322,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
         <div class="full"><label>Фото и видео</label>
           <div class="ph" id="ph"></div>
           <input type="file" id="fPh" accept="image/*,video/*,.heic,.heif,.webp,.avif,.png,.gif,.bmp,.tif,.tiff,.mov,.mp4,.m4v,.webm" multiple hidden>
-          <p class="hint">До 20 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.</p>
+          <p class="hint">До 40 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.</p>
         </div>
       </div>
       <button class="btn wide" type="submit" style="margin-top:28px">Зажечь свечи <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
@@ -848,7 +848,7 @@ function upload(blob,onp,video){return new Promise((ok,no)=>{const x=new XMLHttp
 function renderPh(){
   $('#ph').innerHTML=st.p.map((x,i)=>{const v=x.vid||(x.id&&isVid(x.id));const m=v&&x.local?`<video src="${x.local}#t=0.1" muted playsinline preload="metadata"></video>`:`<img alt="Кадр ${i+1}" src="${x.id?phUrl(x.id,300):x.local}">`;
     return `<div class="t${x.up?' up':''}${x.bad?' bad':''}" style="--pr:${Math.round((x.pr||0)*100)}%">${m}${v?'<span class="vb">▶ видео</span>':''}<button type="button" class="x" data-rm="${i}" aria-label="Убрать кадр ${i+1}">×</button></div>`}).join('')+
-    (st.p.length<20?`<button type="button" class="add" id="addPh"><i>+</i>Фото или видео</button>`:'');
+    (st.p.length<40?`<button type="button" class="add" id="addPh"><i>+</i>Фото или видео</button>`:'');
 }
 $('#ph').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]');if(rm){const x=st.p.splice(+rm.dataset.rm,1)[0];if(x&&x.local)URL.revokeObjectURL(x.local);renderPh();render();return}
@@ -859,7 +859,7 @@ $('#fPh').addEventListener('change',async e=>{
   let files=[...e.target.files].filter(f=>/^(image|video)\//.test(f.type)||IMG_EXT.test(f.name)||VID_EXT.test(f.name));e.target.value='';
   const isV=f=>f.type.startsWith('video/')||(!f.type.startsWith('image/')&&VID_EXT.test(f.name));
   const big=files.filter(f=>isV(f)&&f.size>100e6);if(big.length)toast('Видео больше 100 МБ не загрузится. Обрежьте его и попробуйте снова.');
-  files=files.filter(f=>!big.includes(f)).slice(0,20-st.p.length);
+  files=files.filter(f=>!big.includes(f)).slice(0,40-st.p.length);
   for(const f of files){const vid=isV(f);const x={local:URL.createObjectURL(f),up:true,pr:0,vid};st.p.push(x);renderPh();
     (vid?Promise.resolve(f):prepImg(f)).then(b=>upload(b,pr=>{x.pr=pr;renderPh()},vid)).then(id=>{x.id=id;x.up=false;renderPh();render()}).catch(()=>{x.up=false;x.bad=true;renderPh();toast((vid?'Видео':'Фото')+' не загрузилось. Удалите его и попробуйте снова.')})}
 });
@@ -962,7 +962,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,20).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
