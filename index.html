@@ -207,6 +207,12 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 .party .hb span+span{color:var(--acc)}
 .party .who{font:italic 400 clamp(44px,7vw,84px)/1.1 "Cormorant Garamond",serif;margin:4px 0 14px;overflow-wrap:anywhere}
 .party .msg{font:400 clamp(20px,2.2vw,26px)/1.4 "Cormorant Garamond",serif;max-width:620px;margin:22px auto 30px;white-space:pre-line;overflow-wrap:anywhere}
+.moments{text-align:center;background:#2a1a12;color:#f4eee8;margin:30px calc(50% - 50vw) 0;padding:44px 0 28px}
+.moments .eyebrow{color:#e0b98f}
+.moments h2{font:400 clamp(32px,5vw,56px)/1.1 "Cormorant Garamond",serif;margin:8px 18px 6px}
+.moments .muted{color:#c8b9a8}
+.moments .wall{margin:22px 0 0;width:100%;background:transparent}
+.party.pend{padding-top:30px}
 .party .tiny{font-style:italic;font-family:"Cormorant Garamond",serif;font-size:19px;color:var(--soft);margin-top:18px}
 .conf{position:absolute;inset:0;pointer-events:none}
 .conf i{position:absolute;top:-20px;width:7px;height:14px;border-radius:1px;animation:fall linear infinite}
@@ -362,18 +368,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
 </section>
 
-<!-- 7. PHOTOS (partner) -->
-<section class="screen" id="photos">
-  <p class="eyebrow">05 / Твои моменты</p>
-  <h1>Несколько тёплых воспоминаний.</h1>
-  <p class="muted" style="color:#c8b9a8">Для тебя, с любовью.</p>
-  <div class="wall" id="wall" aria-label="Фото и видео"></div>
-  <p class="muted" style="color:#8f7f70;font-size:12px;margin-top:10px">Нажми на кадр, чтобы открыть его целиком.</p>
-  <button class="btn" data-go="party" style="margin-top:26px;min-width:280px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#f4eee8">← Перечитать поздравление</button><br>
-  <div class="lb" id="lb" hidden role="dialog" aria-label="Просмотр"><div class="lbm" id="lbm"></div><button class="snav p" id="sPrev" aria-label="Предыдущий кадр">‹</button><button class="snav n" id="sNext" aria-label="Следующий кадр">›</button><button class="lbx" id="lbx" aria-label="Закрыть">×</button></div>
-  <button class="btn light" data-go="home" style="margin-top:12px;min-width:280px">Создать своё поздравление <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><br>
-  <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
-</section>
+
 
 <!-- 6. CELEBRATE (partner) -->
 <section class="screen" id="party">
@@ -391,6 +386,15 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
       <p class="ia" id="iAddr"></p>
       <div class="maps" id="iMaps"></div>
     </div>
+  </div>
+  <div class="moments" id="moments" hidden>
+    <p class="eyebrow">Твои моменты</p>
+    <h2>Несколько тёплых воспоминаний.</h2>
+    <p class="muted">Для тебя, с любовью.</p>
+    <div class="wall" id="wall" aria-label="Фото и видео"></div>
+    <p class="muted" style="font-size:12px;margin-top:10px">Нажми на кадр, чтобы открыть его целиком.</p>
+  </div>
+  <div class="party pend">
     <button class="btn" id="keep" style="min-width:280px">Продолжить волшебство <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
     <p class="tiny">Желание загадано. Воспоминание сохранено.</p>
     <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
@@ -398,6 +402,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 </section>
 
 </main>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Просмотр"><div class="lbm" id="lbm"></div><button class="snav p" id="sPrev" aria-label="Предыдущий кадр">‹</button><button class="snav n" id="sNext" aria-label="Следующий кадр">›</button><button class="lbx" id="lbx" aria-label="Закрыть">×</button></div>
 <footer>
   <span class="small" style="text-transform:none;letter-spacing:.06em">Создано для особенного человека.</span>
   <span class="mid">Желание. Улыбка. Воспоминание.</span>
@@ -534,7 +539,7 @@ function go(id,push=true){
   if(id==='home'&&partner){partner=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   cur=id;if(id!=='wish')stopMic();
   if(id!=='wish'&&id!=='party'&&id!=='photos'){music.stop();previewing=-1;if(id!=='personal')yt.destroy()}
-  if(id!=='photos')stopShow();
+  if(id!=='party')stopShow();
   if(id==='personal'){renderPh();music.prepare()}
   if(id==='personal')renderTracks();
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
@@ -545,7 +550,7 @@ function go(id,push=true){
   nav.textContent=(partner&&id==='photos')?'← Назад':id==='home'?'Как это работает ↗':(BACK[id]?'← Назад':(pv?'← К редактированию':(id==='wish'?'':'Создать своё ↗')));
   nav.style.visibility=nav.textContent?'visible':'hidden';
   render();
-  if(id==='party')confetti();
+  if(id==='party'){confetti();if(st.p.some(x=>x.id)&&CLOUD)startShow()}
   showMute();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -572,7 +577,7 @@ function render(){
   $$('.pvLine2').forEach(e=>e.textContent='Желание, загаданное для тебя'+(date?' · '+date:''));
   $$('.pvLine3').forEach(e=>e.textContent=(date?date+' · ':'')+'За новую главу');
   $('#pMsg').textContent=st.m;renderInvite();
-  $('#keep').firstChild.textContent=st.p.some(x=>x.id)&&CLOUD?'Смотреть фото ':'Продолжить волшебство ';
+  $('#keep').hidden=!!(st.p.some(x=>x.id)&&CLOUD);$('#moments').hidden=!(st.p.some(x=>x.id)&&CLOUD);
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
   $('.mFor').textContent='День рождения: '+name;
   $('.mDesc').textContent=c.name+' · '+candleText()+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото и видео: '+st.p.length:'')+(hasLoc()?' · Место: '+(st.l.n||st.l.a):'');
@@ -690,7 +695,7 @@ const yt={p:null,ready:false,id:'',box:null,
   load(id){
     if(this.id===id&&this.box)return;this.destroy();this.id=id;
     const box=document.createElement('div');box.className='ytbox';box.innerHTML='<p class="small" id="ytHint">Песня для тебя</p><div class="ytv"><div id="ytp"></div></div>';
-    $('#party .party').insertBefore(box,$('#keep'));this.box=box;
+    $('#keep').parentNode.insertBefore(box,$('#keep'));this.box=box;
     const make=()=>{this.p=new YT.Player('ytp',{videoId:id,width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
       playerVars:{playsinline:1,loop:1,playlist:id,controls:1,rel:0,modestbranding:1},
       events:{onReady:()=>{this.ready=true}}})};
@@ -857,14 +862,14 @@ $('#fPh').addEventListener('change',async e=>{
 const busy=()=>st.p.some(x=>x.up);
 /* film wall: rows of frames drifting sideways, videos play muted inside; tap opens a frame */
 let si=0,stimer=0,wallIO=null;
-document.body.append($('#lb')); // fixed overlay must not sit inside an animated screen
 const media=()=>st.p.filter(x=>x.id);
 function tileHtml(x,i){return `<button type="button" class="tile" data-s="${i}" aria-label="Открыть кадр ${i+1}">`+(isVid(x.id)?`<video muted loop playsinline preload="none" poster="${phUrl(x.id,480)}" data-src="${vdUrl(x.id,480)}"></video>`:`<img alt="" loading="lazy" src="${phUrl(x.id,600)}">`)+`</button>`}
 function startShow(){
   const ids=media(),n=ids.length,w=$('#wall');if(!n){w.innerHTML='';return}
   const rows=n<3?n:(n>=8?4:3),per=[...Array(rows)].map(()=>[]);
   ids.forEach((x,i)=>per[i%rows].push(i));
-  w.innerHTML=per.map((r,k)=>{let seq=r.slice();let j=k;while(seq.length<6){seq.push(j%n);j+=rows>1?rows-1||1:1}
+  const th=Math.min(200,Math.max(96,innerHeight*.15)),need=Math.max(6,Math.ceil(innerWidth/(th*4/3+10))+1);
+  w.innerHTML=per.map((r,k)=>{let seq=r.slice(),j=k*2+1;while(seq.length<need){seq.push(j%n);j+=1}
     const one=seq.map(i=>tileHtml(ids[i],i)).join('');return `<div class="row${k%2?' r':''}" style="--d:${seq.length*5+k*3}s">${one+one}</div>`}).join('');
   if(wallIO)wallIO.disconnect();
   wallIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{root:w}):null;
@@ -881,10 +886,10 @@ $('#sPrev').addEventListener('click',()=>showAt(si-1));
 $('#sNext').addEventListener('click',()=>showAt(si+1));
 $('#lbx').addEventListener('click',closeLb);
 $('#lb').addEventListener('click',e=>{if(e.target===$('#lb')||e.target===$('#lbm'))closeLb()});
-document.addEventListener('keydown',e=>{if(cur!=='photos'||$('#lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')showAt(si-1);if(e.key==='ArrowRight')showAt(si+1)});
+document.addEventListener('keydown',e=>{if(cur!=='party'||$('#lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')showAt(si-1);if(e.key==='ArrowRight')showAt(si+1)});
 let tx=0;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
 $('#lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)showAt(si+(d<0?1:-1))});
-$('#keep').addEventListener('click',()=>{if(st.p.some(x=>x.id)&&CLOUD){go('photos');startShow()}else go('home')});
+$('#keep').addEventListener('click',()=>go('home'));
 
 /* microphone: blow ~2 seconds and the candles go out */
 let mic=null;
