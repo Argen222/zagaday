@@ -645,10 +645,12 @@ function startWish(){
 const TRACKS=[
   {name:'Без музыки',sub:'Тишина и свечи'},
   {name:'С днём рождения',sub:'Классическая мелодия, минус'},
-  {name:'Тёплый вечер',sub:'Нежное пианино'},
+  {name:'С днём рождения',sub:'Песня со словами'},
   {name:'Звёздная колыбельная',sub:'Колокольчики'},
-  {name:'Своя песня',sub:''}
+  {name:'Своя песня',sub:''},
+  {name:'Праздничный трек',sub:'Весёлая музыка'}
 ];
+const ORDER=[0,1,2,3,5,4]; // own song (4) stays last
 /* own song: YouTube or a direct audio link, carried in the share link */
 const ytId=u=>{const m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(u||'');return m?m[1]:''};
 const songLabel=u=>{if(ytId(u))return 'YouTube';if(/res\.cloudinary\.com/.test(u))return st.sn||'Загруженная песня';try{return decodeURIComponent(new URL(u).pathname.split('/').pop())||new URL(u).host}catch(e){return u}};
@@ -723,16 +725,17 @@ function renderTrack(t){
 /* Phones only allow sound that starts inside a tap. So the tap on "Задуть свечи" starts the track muted,
    and blowing out the candles just unmutes it: no new permission is needed at that moment. */
 const SONG1=new URL('music/happy-birthday.mp3',location.href).href; // built-in track 1 is a real recording
-const srcFor=t=>t===4?(ytId(st.s)?'':st.s):(t===1?SONG1:(ready[t]||''));
+const FILES={1:SONG1,2:new URL('music/happy-birthday-song.mp3',location.href).href,5:new URL('music/party.mp3',location.href).href};
+const srcFor=t=>t===4?(ytId(st.s)?'':st.s):(FILES[t]||ready[t]||'');
 const music={track:0,primed:'',
-  prepare(){[2,3].forEach(t=>renderTrack(t).catch(()=>{}))},
+  prepare(){[3].forEach(t=>renderTrack(t).catch(()=>{}))},
   unlock(){ // runs inside the tap on "Задуть свечи"
     if(st.u===4&&ytId(st.s))yt.prime();
     const u=st.u?srcFor(st.u):'';
     this.primed=u||SILENT;
     player.loop=true;player.muted=true;player.src=this.primed;
     player.play().catch(()=>{this.primed=''});
-    if(st.u&&st.u<4&&st.u!==1&&!u)renderTrack(st.u).catch(()=>{});
+    if(st.u===3&&!u)renderTrack(st.u).catch(()=>{});
   },
   reveal(){ // after the candles are out
     const t=st.u;if(!t)return;
@@ -758,8 +761,8 @@ const music={track:0,primed:'',
 };
 let previewing=-1;
 function renderTracks(){
-  const list=TRACKS.slice(0,st.s?5:4).map((t,i)=>i===4?{name:t.name,sub:songLabel(st.s)}:t);
-  $('#tracks').innerHTML=list.map((t,i)=>`<div class="trk${i===st.u?' sel':''}${i===previewing?' playing':''}" role="radio" aria-checked="${i===st.u}" tabindex="0" data-t="${i}"><span><b>${esc(t.name)}</b><small>${esc(t.sub)}</small></span>${i?`<button type="button" class="play" data-p="${i}" aria-label="Послушать: ${esc(t.name)}">${i===previewing?'■':'▶'}</button>`:''}</div>`).join('')+
+  const list=ORDER.filter(i=>i!==4||st.s).map(i=>i===4?{i,name:TRACKS[4].name,sub:songLabel(st.s)}:{i,...TRACKS[i]});
+  $('#tracks').innerHTML=list.map(({i,...t})=>`<div class="trk${i===st.u?' sel':''}${i===previewing?' playing':''}" role="radio" aria-checked="${i===st.u}" tabindex="0" data-t="${i}"><span><b>${esc(t.name)}</b><small>${esc(t.sub)}</small></span>${i?`<button type="button" class="play" data-p="${i}" aria-label="Послушать: ${esc(t.name)}">${i===previewing?'■':'▶'}</button>`:''}</div>`).join('')+
     `<button type="button" class="trk add" id="addSong"><i>+</i>${st.s?'Заменить свою песню':'Добавить свою песню'}</button>`;
 }
 $('#tracks').addEventListener('click',e=>{
@@ -909,7 +912,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(st.s?4:3,o.u==null?1:+o.u||0));partner=true;if(st.u>1&&st.u<4)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,10).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
