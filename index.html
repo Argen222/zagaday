@@ -90,6 +90,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 textarea{min-height:120px;resize:vertical}
 .full{grid-column:1/-1}
 .hint{font-size:12px;color:var(--soft);margin:6px 0 0}
+.mapin{display:flex;gap:8px}.mapin input{flex:1;min-width:0}
+.mapin button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.findmap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12px;color:var(--soft)}
+.findmap a{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;background:#fffdf9}
+.hint.ok{color:#3f7a4a}
 .counter{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:3px;background:#fffdf9}
 .step button{width:48px;height:48px;border:0;background:none;font-size:18px}
@@ -295,7 +300,9 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
             <div><label for="fPlace" class="sub">Место</label><input id="fPlace" maxlength="60" placeholder="Например, кафе «Навват»"></div>
             <div><label for="fTime" class="sub">Время</label><input id="fTime" type="time"></div>
             <div class="full"><label for="fAddr" class="sub">Адрес</label><input id="fAddr" maxlength="120" placeholder="Город, улица, дом"></div>
-            <div class="full"><label for="fMap" class="sub">Ссылка на карту</label><input id="fMap" type="url" inputmode="url" maxlength="300" placeholder="https://2gis.kg/… (можно не заполнять)"></div>
+            <div class="full"><label for="fMap" class="sub">Ссылка на карту</label><div class="mapin"><input id="fMap" inputmode="url" maxlength="400" placeholder="Вставьте ссылку из 2ГИС, Google или Яндекс Карт"><button type="button" id="pasteMap">Вставить</button></div>
+              <div class="findmap"><span>Найти место на карте:</span><a id="find2" target="_blank" rel="noopener">2ГИС ↗</a><a id="findG" target="_blank" rel="noopener">Google ↗</a><a id="findY" target="_blank" rel="noopener">Яндекс ↗</a></div>
+              <p class="hint" id="mapOk">Найдите место, нажмите «Поделиться», скопируйте ссылку и вставьте сюда.</p></div>
           </div>
           <p class="hint">Именинник увидит место и время в поздравлении и сможет открыть маршрут.</p>
         </div>
@@ -579,7 +586,17 @@ $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(
 $('#fAge').addEventListener('input',()=>{const v=parseInt($('#fAge').value,10);st.a=v>=1&&v<=120?String(v):'';if(st.a)render()});
 $$('#seg button').forEach(b=>{const on=b.dataset.cm==='0';b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
 [['#fPlace','n'],['#fAddr','a'],['#fTime','t']].forEach(([sel,k])=>$(sel).addEventListener('input',()=>{st.l[k]=$(sel).value.trim();render()}));
-$('#fMap').addEventListener('input',()=>{const v=$('#fMap').value.trim();st.l.m=/^https:\/\/\S+$/.test(v)?v:'';render()});
+const pickUrl=t=>{const m=String(t||'').match(/https:\/\/[^\s"'<>]+/);return m?m[0].replace(/[.,;)]+$/,'').slice(0,300):''};
+function setMap(v){st.l.m=pickUrl(v);const h=$('#mapOk');
+  if(st.l.m){h.textContent='Ссылка добавлена: у именинника будет кнопка «Открыть на карте».';h.classList.add('ok')}
+  else{h.textContent=$('#fMap').value.trim()?'Не вижу ссылки. Она должна начинаться с https://':'Найдите место, нажмите «Поделиться», скопируйте ссылку и вставьте сюда.';h.classList.remove('ok')}
+  render()}
+$('#fMap').addEventListener('input',()=>setMap($('#fMap').value));
+$('#fMap').addEventListener('change',()=>{if(st.l.m)$('#fMap').value=st.l.m});
+$('#pasteMap').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();const u=pickUrl(t);if(u){$('#fMap').value=u;setMap(u)}else toast('В буфере нет ссылки на карту')}catch(e){$('#fMap').focus();toast('Нажмите на поле и выберите «Вставить»')}});
+function updFind(){const q=encodeURIComponent([st.l.n,st.l.a].filter(Boolean).join(', ').trim());
+  $('#find2').href=q?'https://2gis.kg/search/'+q:'https://2gis.kg/';$('#findG').href=q?'https://www.google.com/maps/search/?api=1&query='+q:'https://www.google.com/maps';$('#findY').href=q?'https://yandex.ru/maps/?text='+q:'https://yandex.ru/maps/'}
+['#fPlace','#fAddr'].forEach(id=>$(id).addEventListener('input',updFind));updFind();
 const setK=v=>{st.k=Math.max(1,Math.min(15,v));$('#cnd').textContent=st.k;render()};
 $('#minus').addEventListener('click',()=>setK(st.k-1));
 $('#plus').addEventListener('click',()=>setK(st.k+1));
