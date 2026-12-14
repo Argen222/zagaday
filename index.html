@@ -206,7 +206,16 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 .party .hb span{display:block}
 .party .hb span+span{color:var(--acc)}
 .party .who{font:italic 400 clamp(44px,7vw,84px)/1.1 "Cormorant Garamond",serif;margin:4px 0 14px;overflow-wrap:anywhere}
-.party .msg{font:400 clamp(20px,2.2vw,26px)/1.4 "Cormorant Garamond",serif;max-width:620px;margin:22px auto 30px;white-space:pre-line;overflow-wrap:anywhere}
+.letter{position:relative;max-width:640px;margin:30px auto 34px;padding:40px clamp(22px,5vw,56px) 30px;background:linear-gradient(180deg,#fffdf8,#fbf3e7);border:1px solid #e6d5c1;border-radius:6px;box-shadow:0 1px 0 #fff inset,0 24px 50px -28px rgba(110,40,50,.45),0 4px 14px -8px rgba(80,50,30,.25);text-align:left}
+.letter::before{content:"";position:absolute;inset:8px;border:1px solid rgba(110,40,50,.22);border-radius:3px;pointer-events:none}
+.letter::after{content:"\201C";position:absolute;top:-34px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;font:400 56px/80px "Cormorant Garamond",serif;text-align:center;box-shadow:0 8px 20px -8px rgba(110,40,50,.6)}
+.letter .orn{display:block;width:120px;margin:4px auto 18px;color:var(--acc);opacity:.75}
+.party .msg{font:italic 400 clamp(21px,2.3vw,27px)/1.55 "Cormorant Garamond",serif;color:#3a2a22;margin:0;overflow-wrap:anywhere}
+.party .msg .ln{display:block;margin:0 0 .6em;opacity:0;transform:translateY(10px);animation:lnIn .9s ease forwards;animation-delay:calc(.5s + var(--i)*.35s)}
+.party .msg .ln:last-child{margin-bottom:0}
+.party .msg .cap{float:left;font:normal 400 3.4em/.8 "Cormorant Garamond",serif;color:var(--acc);margin:.08em .1em 0 0}
+@keyframes lnIn{to{opacity:1;transform:none}}
+.letter .sign{margin:22px 0 0;text-align:right;font:italic 400 22px "Cormorant Garamond",serif;color:var(--acc)}
 .moments{text-align:center;background:#2a1a12;color:#f4eee8;margin:30px calc(50% - 50vw) 0;padding:44px 0 28px}
 .moments .eyebrow{color:#e0b98f}
 .moments h2{font:400 clamp(32px,5vw,56px)/1.1 "Cormorant Garamond",serif;margin:8px 18px 6px}
@@ -231,7 +240,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   .actions{grid-template-columns:minmax(0,1fr)}
   main{padding-top:30px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.party .msg .ln{opacity:1;transform:none}.conf{display:none}}
 </style>
 </head>
 <body>
@@ -288,7 +297,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
       <div class="fields">
         <div><label for="fName">Имя именинника</label><input id="fName" maxlength="40" autocomplete="off" placeholder="Алекс"><p class="err" id="eName"></p></div>
         <div><label for="fDate">Дата рождения</label><input id="fDate" type="date"></div>
-        <div class="full"><label for="fMsg">Личное поздравление</label><textarea id="fMsg" maxlength="400"></textarea><p class="hint">Пишите своими словами, в этом вся магия.</p></div>
+        <div class="full"><label for="fMsg">Личное поздравление</label><textarea id="fMsg" maxlength="1000"></textarea><p class="hint">Пишите своими словами, в этом вся магия. До 1000 знаков.</p></div>
         <div class="full"><label id="lCnd">Свечи</label>
           <div class="seg" id="seg" role="radiogroup" aria-labelledby="lCnd"><button type="button" data-cm="0" role="radio">Обычные</button><button type="button" data-cm="1" role="radio">Цифрами</button></div>
           <div id="ageRow" hidden><label for="fAge" class="sr">Сколько исполняется</label><input id="fAge" type="number" inputmode="numeric" min="1" max="120" placeholder="Сколько исполняется, например 19" style="max-width:320px"><p class="hint">Цифры встанут на торт и будут гореть.</p></div>
@@ -378,7 +387,11 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
     <p class="hb"><span>С ДНЁМ</span><span>РОЖДЕНИЯ</span></p>
     <p class="who pvName"></p>
     <p class="small pvLine3"></p>
-    <p class="msg" id="pMsg"></p>
+    <div class="letter" id="letter">
+      <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><path d="M4 12h38M78 12h38" stroke="currentColor" stroke-width=".8"/><path d="M60 4c-4 5-10 8-16 8 6 0 12 3 16 8 4-5 10-8 16-8-6 0-12-3-16-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.8" fill="currentColor"/></svg>
+      <p class="msg" id="pMsg"></p>
+      <p class="sign">С любовью <span aria-hidden="true">♥</span></p>
+    </div>
     <div class="invite" id="invite" hidden>
       <p class="eyebrow" style="margin:0 0 8px">Жду тебя здесь</p>
       <p class="iw" id="iWhen"></p>
@@ -576,7 +589,10 @@ function render(){
   $$('.pvLine').forEach(e=>e.textContent=candleText()+(date?' · '+date.replace(/ \d{4}$/,''):''));
   $$('.pvLine2').forEach(e=>e.textContent='Желание, загаданное для тебя'+(date?' · '+date:''));
   $$('.pvLine3').forEach(e=>e.textContent=(date?date+' · ':'')+'За новую главу');
-  $('#pMsg').textContent=st.m;renderInvite();
+  {const t=st.m.trim(),pm=$('#pMsg');$('#letter').hidden=!t;pm.innerHTML='';
+   t.split(/\n+/).forEach((para,k)=>{const el=document.createElement('span');el.className='ln';el.style.setProperty('--i',k);
+     if(k===0){const c=document.createElement('span');c.className='cap';c.textContent=[...para][0]||'';el.append(c,[...para].slice(1).join(''))}else el.textContent=para;pm.append(el)})}
+  renderInvite();
   $('#keep').hidden=!!(st.p.some(x=>x.id)&&CLOUD);$('#moments').hidden=!(st.p.some(x=>x.id)&&CLOUD);
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
   $('.mFor').textContent='День рождения: '+name;
@@ -962,7 +978,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,400);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,1000);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
