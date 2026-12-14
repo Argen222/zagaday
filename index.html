@@ -874,7 +874,7 @@ function startShow(){
   ids.forEach((x,i)=>per[i%rows].push(i));
   const th=Math.min(200,Math.max(96,innerHeight*.15)),need=Math.max(6,Math.ceil(innerWidth/(th*4/3+10))+1);
   w.innerHTML=per.map((r,k)=>{let seq=r.slice(),j=k*2+1;while(seq.length<need){seq.push(j%n);j+=1}
-    const one=seq.map(i=>tileHtml(ids[i],i)).join('');return `<div class="row${k%2?' r':''}" style="--d:${seq.length*5+k*3}s">${one+one}</div>`}).join('');
+    const one=seq.map(i=>tileHtml(ids[i],i)).join('');return `<div class="row${k%2?' r':''}" style="--d:${seq.length*10+k*6}s">${one+one}</div>`}).join('');
   if(wallIO)wallIO.disconnect();
   wallIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{root:w}):null;
   w.querySelectorAll('video').forEach(v=>{if(wallIO)wallIO.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}});
