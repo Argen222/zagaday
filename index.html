@@ -111,6 +111,14 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 .invite{position:relative;z-index:1;max-width:520px;margin:-6px auto 30px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px 22px 18px}
 .invite .iw{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0}
 .invite .ip{font:400 32px/1.15 "Cormorant Garamond",serif;margin:6px 0 4px;overflow-wrap:anywhere}
+.paths{display:flex;flex-wrap:wrap;gap:12px}
+.envw{max-width:560px;margin:0 auto;text-align:center;padding:10px 0 30px}
+.envw .arch{max-width:420px;margin:26px auto 0}
+.invite .cd{margin:16px 0 0;font:400 22px/1.3 "Cormorant Garamond",serif;color:var(--acc)}
+.rsvp{display:flex;gap:10px;justify-content:center;margin:16px 0 0;flex-wrap:wrap}
+.rsvp a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:140px;padding:0 20px;border-radius:24px;text-decoration:none;font-size:14px;letter-spacing:.04em;border:1px solid var(--acc);color:var(--acc);background:#fffdf9}
+.rsvp a#yes{background:var(--acc);color:#fff}
+.invite .cal{display:inline-block;margin-top:14px;font-size:13px;color:var(--soft)}
 .invite .ia{margin:0 0 14px;color:var(--soft);overflow-wrap:anywhere}
 .maps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .maps a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:#fffdf9;color:var(--ink);text-decoration:none;font-size:13px}
@@ -260,8 +268,8 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
       <h1>Сделайте этот день <em>незабываемым.</em></h1>
       <p class="lead">День рождения, который запомнится надолго.</p>
       <p class="muted" style="margin:0 0 30px">Выберите торт. Добавьте свои слова. Пусть начнётся волшебство.</p>
-      <button class="btn" data-go="cake" style="min-width:250px">Начать праздник <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
-      <p class="small" style="text-transform:none;letter-spacing:0;margin-top:14px">Несколько тёплых деталей. Один особенный момент.</p>
+      <div class="paths"><button class="btn" id="goGift" style="min-width:250px">Начать праздник <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="btn ghost" id="goInv" style="min-width:250px">Пригласить на свой ДР <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
+      <p class="small" style="text-transform:none;letter-spacing:0;margin-top:14px">Поздравьте близкого или позовите друзей на свой праздник.</p>
       <div class="steps small"><span>01 Выбор</span><span>02 Детали</span><span>03 Праздник</span></div>
     </div>
     <div>
@@ -290,13 +298,13 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   <p class="muted">Именно мелочи делают праздник по-настоящему их.</p>
   <div class="two">
     <div class="preview">
-      <div class="pic"><div class="for"><span class="small">Желание для</span><b class="pvName"></b></div><div id="pvCake" style="position:absolute;inset:0"></div></div>
+      <div class="pic"><div class="for"><span class="small" id="forLbl">Желание для</span><b class="pvName"></b></div><div id="pvCake" style="position:absolute;inset:0"></div></div>
       <div class="meta"><div><p class="nm pvCakeName"></p><span class="small pvLine"></span></div><span class="small">Предпросмотр</span></div>
     </div>
     <form id="form" novalidate>
       <div class="fields">
         <div><label for="fName">Имя именинника</label><input id="fName" maxlength="40" autocomplete="off" placeholder="Алекс"><p class="err" id="eName"></p></div>
-        <div><label for="fDate">Дата рождения</label><input id="fDate" type="date"></div>
+        <div id="bdRow"><label for="fDate">Дата рождения</label><input id="fDate" type="date"></div>
         <div class="full"><label for="fMsg">Личное поздравление</label><textarea id="fMsg" maxlength="1000"></textarea><p class="hint">Пишите своими словами, в этом вся магия. До 1000 знаков.</p></div>
         <div class="full"><label id="lCnd">Свечи</label>
           <div class="seg" id="seg" role="radiogroup" aria-labelledby="lCnd"><button type="button" data-cm="0" role="radio">Обычные</button><button type="button" data-cm="1" role="radio">Цифрами</button></div>
@@ -314,7 +322,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
             <p class="hint">Ссылка на YouTube или прямая ссылка на mp3-файл. YouTube включится сам на Android; на iPhone иногда нужно нажать ▶ в плеере. Загруженный mp3 играет везде.</p>
             <p class="err" id="eSong"></p>
           </div>
-          <p class="hint">Заиграет, когда свечи будут задуты.</p>
+          <p class="hint" id="muHint">Заиграет, когда свечи будут задуты.</p>
         </div>
         <div class="full loc"><label>Куда прийти <span class="muted" style="font-weight:400">(необязательно)</span></label>
           <div class="fields">
@@ -326,12 +334,13 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
               <div class="findmap"><span>Найти место на карте:</span><a id="find2" target="_blank" rel="noopener">2ГИС ↗</a><a id="findG" target="_blank" rel="noopener">Google ↗</a><a id="findY" target="_blank" rel="noopener">Яндекс ↗</a></div>
               <p class="hint" id="mapOk">Найдите место, нажмите «Поделиться», скопируйте ссылку и вставьте сюда.</p></div>
           </div>
-          <p class="hint">Именинник увидит место и время в поздравлении и сможет открыть маршрут.</p>
+          <p class="hint" id="locHint">Именинник увидит место и время в поздравлении и сможет открыть маршрут.</p>
         </div>
+        <div class="full" id="rsvpRow" hidden><label for="fPhone">Ваш WhatsApp для ответов гостей</label><input id="fPhone" type="tel" inputmode="tel" maxlength="20" placeholder="+996 700 123 456"><p class="hint">Гости нажмут «Я приду» или «Не смогу», и ответ придёт вам в WhatsApp. Можно не заполнять.</p></div>
         <div class="full"><label>Фото и видео</label>
           <div class="ph" id="ph"></div>
           <input type="file" id="fPh" accept="image/*,video/*,.heic,.heif,.webp,.avif,.png,.gif,.bmp,.tif,.tiff,.mov,.mp4,.m4v,.webm" multiple hidden>
-          <p class="hint">До 40 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.</p>
+          <p class="hint" id="phHint">До 40 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.</p>
         </div>
       </div>
       <button class="btn wide" type="submit" style="margin-top:28px">Зажечь свечи <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
@@ -348,7 +357,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   <div class="two">
     <div class="preview">
       <div class="pic"><div id="shCake" style="position:absolute;inset:0"></div></div>
-      <div class="meta" style="display:block"><span class="small">С днём рождения,</span><p class="big pvName"></p><span class="small pvLine2"></span></div>
+      <div class="meta" style="display:block"><span class="small" id="shLbl">С днём рождения,</span><p class="big pvName"></p><span class="small pvLine2"></span></div>
     </div>
     <div>
       <h2>Немного волшебства.<br>Готово к отправке.</h2>
@@ -379,18 +388,30 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 
 
 
+<!-- 5b. INVITATION ENVELOPE (guest) -->
+<section class="screen" id="env">
+  <div class="envw">
+    <p class="eyebrow">Тебе приглашение</p>
+    <h1 id="envT">Тебя зовут на день рождения.</h1>
+    <p class="muted" id="envS"></p>
+    <div class="arch" id="envCake"></div>
+    <button class="btn" id="openInv" style="min-width:280px;margin-top:26px">Открыть приглашение <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <p class="small" style="text-transform:none;letter-spacing:.04em;margin-top:12px">Включи звук, будет музыка ♪</p>
+  </div>
+</section>
+
 <!-- 6. CELEBRATE (partner) -->
 <section class="screen" id="party">
   <div class="party">
     <div class="conf" id="conf"></div>
-    <p class="eyebrow">С тобой этот мир становится лучше.</p>
-    <p class="hb"><span>С ДНЁМ</span><span>РОЖДЕНИЯ</span></p>
+    <p class="eyebrow" id="pEye">С тобой этот мир становится лучше.</p>
+    <p class="hb"><span id="hb1">С ДНЁМ</span><span id="hb2">РОЖДЕНИЯ</span></p>
     <p class="who pvName"></p>
     <p class="small pvLine3"></p>
     <div class="letter" id="letter">
       <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><path d="M4 12h38M78 12h38" stroke="currentColor" stroke-width=".8"/><path d="M60 4c-4 5-10 8-16 8 6 0 12 3 16 8 4-5 10-8 16-8-6 0-12-3-16-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.8" fill="currentColor"/></svg>
       <p class="msg" id="pMsg"></p>
-      <p class="sign">С любовью <span aria-hidden="true">♥</span></p>
+      <p class="sign"><span id="signT">С любовью</span> <span aria-hidden="true">♥</span></p>
     </div>
     <div class="invite" id="invite" hidden>
       <p class="eyebrow" style="margin:0 0 8px">Жду тебя здесь</p>
@@ -398,10 +419,13 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
       <p class="ip" id="iPlace"></p>
       <p class="ia" id="iAddr"></p>
       <div class="maps" id="iMaps"></div>
+      <p class="cd" id="cd" hidden></p>
+      <div class="rsvp" id="rsvp" hidden><a id="yes" target="_blank" rel="noopener">Я приду 🎉</a><a id="no" target="_blank" rel="noopener">Не смогу</a></div>
+      <a class="cal" id="cal" target="_blank" rel="noopener" hidden>+ Добавить в Google Календарь</a>
     </div>
   </div>
   <div class="moments" id="moments" hidden>
-    <p class="eyebrow">Твои моменты</p>
+    <p class="eyebrow" id="momEye">Твои моменты</p>
     <h2>Несколько тёплых воспоминаний.</h2>
     <p class="muted">Для тебя, с любовью.</p>
     <div class="wall" id="wall" aria-label="Фото и видео"></div>
@@ -409,7 +433,7 @@ label.sub{font-size:12px;color:var(--soft);margin-bottom:6px}
   </div>
   <div class="party pend">
     <button class="btn" id="keep" style="min-width:280px">Продолжить волшебство <svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
-    <p class="tiny">Желание загадано. Воспоминание сохранено.</p>
+    <p class="tiny" id="tinyT">Желание загадано. Воспоминание сохранено.</p>
     <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
   </div>
 </section>
@@ -545,7 +569,7 @@ function cake(i,k,opt={}){
 }
 
 /* ---------- navigation ---------- */
-const PG={home:'01',cake:'02',personal:'03',share:'04',wish:'05',party:'06',photos:'07'};
+const PG={env:'05',home:'01',cake:'02',personal:'03',share:'04',wish:'05',party:'06',photos:'07'};
 const BACK={cake:'home',personal:'cake',share:'personal'};
 let cur='home';
 function go(id,push=true){
@@ -573,7 +597,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 /* ---------- render ---------- */
 const hasLoc=()=>!!(st.l.n.trim()||st.l.a.trim()||st.l.m);
 function renderInvite(){
-  const box=$('#invite');box.hidden=!hasLoc();if(box.hidden)return;
+  const box=$('#invite');box.hidden=!(hasLoc()||(INV()&&st.l.dd));renderGuest();if(box.hidden)return;
   const date=st.l.dd?WD[new Date(st.l.dd+'T12:00').getDay()]+', '+fmt(st.l.dd):'';$('#iWhen').innerHTML=[date,st.l.t?'в '+st.l.t:''].filter(Boolean).map(x=>'<span style="white-space:nowrap">'+esc(x)+'</span>').join(' · ');
   $('#iPlace').textContent=st.l.n||st.l.a;$('#iAddr').textContent=st.l.n?st.l.a:'';$('#iAddr').hidden=!(st.l.n&&st.l.a);
   const q=encodeURIComponent([st.l.n,st.l.a].filter(Boolean).join(', ')),links=[];
@@ -587,25 +611,79 @@ function render(){
   $$('.pvName').forEach(e=>e.textContent=name);
   $$('.pvCakeName').forEach(e=>e.textContent=c.name);
   $$('.pvLine').forEach(e=>e.textContent=candleText()+(date?' · '+date.replace(/ \d{4}$/,''):''));
-  $$('.pvLine2').forEach(e=>e.textContent='Желание, загаданное для тебя'+(date?' · '+date:''));
-  $$('.pvLine3').forEach(e=>e.textContent=(date?date+' · ':'')+'За новую главу');
+  const md=st.l.dd?fmt(st.l.dd):'';
+  $$('.pvLine2').forEach(e=>e.textContent=INV()?'Приглашение на день рождения'+(md?' · '+md:''):'Желание, загаданное для тебя'+(date?' · '+date:''));
+  $$('.pvLine3').forEach(e=>e.textContent=INV()?[st.a?'Исполняется '+st.a:'',md].filter(Boolean).join(' · '):(date?date+' · ':'')+'За новую главу');
   {const t=st.m.trim(),pm=$('#pMsg');$('#letter').hidden=!t;pm.innerHTML='';
    t.split(/\n+/).forEach((para,k)=>{const el=document.createElement('span');el.className='ln';el.style.setProperty('--i',k);
      if(k===0){const c=document.createElement('span');c.className='cap';c.textContent=[...para][0]||'';el.append(c,[...para].slice(1).join(''))}else el.textContent=para;pm.append(el)})}
-  renderInvite();
+  applyMode();renderInvite();
   $('#keep').hidden=!!(st.p.some(x=>x.id)&&CLOUD);$('#moments').hidden=!(st.p.some(x=>x.id)&&CLOUD);
   $('#wSub').textContent='Для '+name+'. За всё, что ещё впереди.';
-  $('.mFor').textContent='День рождения: '+name;
+  $('.mFor').textContent=(INV()?'Приглашение от: ':'День рождения: ')+name;
   $('.mDesc').textContent=c.name+' · '+candleText()+' · '+(st.m.trim()?'Ваше личное поздравление':'Без поздравления')+(st.u?' · Музыка: «'+TRACKS[st.u].name+'»':'')+(st.p.length?' · Фото и видео: '+st.p.length:'')+(hasLoc()?' · Место: '+(st.l.n||st.l.a):'');
   if(cur==='cake')$('#cards').innerHTML=CAKES.map((k,i)=>`<button class="card${i===st.c?' sel':''}" role="radio" aria-checked="${i===st.c}" data-i="${i}"><span class="badge">Ваш выбор</span><div class="pic">${cake(i,5,{vb:'40 60 320 290',slice:1})}</div><div class="row"><span class="num">0${i+1}</span><span class="nm">${esc(k.name)}</span><span class="radio"></span></div><p>${esc(k.desc)}</p></button>`).join('');
   if(cur==='personal')$('#pvCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
+  if(cur==='env')$('#envCake').innerHTML=cake(st.c,st.k,{vb:'0 40 400 320',slice:1,age:st.a});
   if(cur==='share')$('#shCake').innerHTML=cake(st.c,st.k,{vb:'20 50 360 310',slice:1,age:st.a});
   if(cur==='home')$('#heroCake').innerHTML=cake(1,5,{vb:'0 40 400 320',slice:1});
 }
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){st.c=+b.dataset.i;render()}});
 
+/* ---------- two paths: a greeting for someone, or an invitation to your own party ---------- */
+const INV=()=>st.v==='i';
+const MSG_G=st.m,MSG_I='Очень жду тебя на моём дне рождения! Будет вкусно, весело и тепло. Приходи, без тебя праздник будет не тем.';
+const setT=(el,t)=>{if(!el)return;const n=[...el.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(n)n.nodeValue=t;else el.textContent=t};
+function applyMode(){const i=INV();
+  [['#cake > .muted','Выберите тот, что похож на них. Красиво, по-цифровому и по-праздничному.','Выберите торт для своего праздника. Гости увидят его в приглашении.'],
+   ['#personal > h1','Сделайте его особенным.','Соберите приглашение.'],
+   ['#personal > .muted','Именно мелочи делают праздник по-настоящему их.','Когда, где и что сказать гостям.'],
+   ['label[for=fName]','Имя именинника','Ваше имя'],
+   ['label[for=fMsg]','Личное поздравление','Текст приглашения'],
+   ['.loc > label','Куда прийти ','Где и когда '],
+   ['#locHint','Именинник увидит место и время в поздравлении и сможет открыть маршрут.','Гости увидят дату, время и место, обратный отсчёт и смогут открыть маршрут.'],
+   ['#muHint','Заиграет, когда свечи будут задуты.','Заиграет, когда гость откроет приглашение.'],
+   ['#phHint','До 40 фото и видео (видео до 100 МБ). Именинник увидит их плёнкой в самом конце.','До 40 фото и видео (видео до 100 МБ). Гости увидят их плёнкой в конце приглашения.'],
+   ['#form button[type=submit]','Зажечь свечи ','Создать приглашение '],
+   ['#forLbl','Желание для','Приглашение от'],
+   ['#shLbl','С днём рождения,','Приглашение от'],
+   ['#share > h1','Пусть это чувство останется.','Приглашение готово.'],
+   ['#share > .muted','Некоторые моменты заслуживают большего, чем скриншот.','Осталось отправить его друзьям.'],
+   ['#mTitle','Подарите этому моменту дом.','Отправьте приглашение друзьям.'],
+   ['#pEye','С тобой этот мир становится лучше.','Ты приглашён на праздник'],
+   ['#hb1','С ДНЁМ','ЗОВУ НА'],['#hb2','РОЖДЕНИЯ','ПРАЗДНИК'],
+   ['#signT','С любовью','Жду тебя!'],
+   ['#momEye','Твои моменты','Наши моменты'],
+   ['#tinyT','Желание загадано. Воспоминание сохранено.','До встречи на празднике!'],
+  ].forEach(([q,g,v])=>setT($(q),i?v:g));
+  $('#bdRow').hidden=i;$('#rsvpRow').hidden=!i;
+  const nm=st.n.trim()||'Алекс';$('#envT').textContent=nm+' зовёт тебя на день рождения.';
+  $('#envS').textContent=[st.a?'Исполняется '+st.a:'',st.l.dd?fmt(st.l.dd):'',st.l.t?'в '+st.l.t:''].filter(Boolean).join(' · ');
+}
+function startPath(v){st.v=v;const want=v?MSG_I:MSG_G,other=v?MSG_G:MSG_I;if(!fM.value.trim()||fM.value===other){fM.value=want;st.m=want}applyMode();go('cake')}
+$('#goGift').addEventListener('click',()=>startPath(''));
+$('#goInv').addEventListener('click',()=>startPath('i'));
+$('#openInv').addEventListener('click',()=>{music.unlock();music.reveal();go('party')});
+const pad=n=>String(n).padStart(2,'0');
+function renderGuest(){const i=INV(),nm=st.n.trim()||'Алекс';
+  const ph=(st.ph||'').replace(/\D/g,'');$('#rsvp').hidden=!(i&&ph);
+  if(i&&ph){$('#yes').href='https://wa.me/'+ph+'?text='+encodeURIComponent('Привет, '+nm+'! Я приду на твой день рождения 🎉');$('#no').href='https://wa.me/'+ph+'?text='+encodeURIComponent('Привет, '+nm+'! К сожалению, не смогу прийти, но от всей души поздравляю тебя 🎂')}
+  const d=st.l.dd;$('#cal').hidden=!(i&&d);
+  if(i&&d){const s=d.replace(/-/g,'');let dates;
+    if(st.l.t){const [h,m]=st.l.t.split(':').map(Number),e=new Date(d+'T'+st.l.t);e.setHours(e.getHours()+3);dates=s+'T'+pad(h)+pad(m)+'00/'+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+'T'+pad(e.getHours())+pad(e.getMinutes())+'00'}
+    else{const e=new Date(d+'T12:00');e.setDate(e.getDate()+1);dates=s+'/'+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())}
+    $('#cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('День рождения: '+nm)+'&dates='+dates+'&location='+encodeURIComponent([st.l.n,st.l.a].filter(Boolean).join(', '))+'&details='+encodeURIComponent(location.href)}
+  tickCd()}
+function tickCd(){const el=$('#cd'),d=st.l.dd;if(!INV()||!d){el.hidden=true;return}
+  const ms=new Date(d+'T'+(st.l.t||'00:00'))-Date.now();if(!(ms>0)){el.hidden=false;el.textContent=ms>-864e5?'Праздник уже сегодня!':'';el.hidden=!el.textContent;return}
+  const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
+  el.hidden=false;el.textContent='До праздника: '+(dd?dd+' '+plural(dd,'день','дня','дней')+' ':'')+hh+' ч '+mm+' мин'}
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+setInterval(()=>{if(cur==='party')tickCd()},30000);
+
 /* ---------- form ---------- */
 const fN=$('#fName'),fD=$('#fDate'),fM=$('#fMsg');
+$('#fPhone').addEventListener('input',()=>{st.ph=$('#fPhone').value.replace(/\D/g,'').slice(0,15)});
 fD.value=st.d;fM.value=st.m;
 let t;
 const live=()=>{st.n=fN.value;st.d=fD.value;st.m=fM.value;clearTimeout(t);t=setTimeout(render,60);if(st.n.trim())$('#eName').textContent=''};
@@ -665,11 +743,11 @@ async function shortLink(tok){
 }
 $('#create').addEventListener('click',async()=>{
   const cb=$('#create');if(cb.disabled)return;cb.disabled=true;const lbl=cb.firstChild.textContent;cb.firstChild.textContent='Создаём ссылку… ';
-  const tok=await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,a:st.a,l:hasLoc()?st.l:0,u:st.u,s:st.u===4?st.s:'',sn:st.u===4?st.sn:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
+  const tok=await enc({v:INV()?'i':0,ph:INV()?st.ph:'',c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,a:st.a,l:hasLoc()?st.l:0,u:st.u,s:st.u===4?st.s:'',sn:st.u===4?st.sn:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
   const url=(await shortLink(tok))||(HOSTED?BASE+'?w='+tok:BASE+'#'+tok);
   cb.disabled=false;cb.firstChild.textContent=lbl;
   $('#link').value=url;
-  $('#wa').href='https://wa.me/?text='+encodeURIComponent('У меня для тебя маленький сюрприз 🎂 '+url);
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent((INV()?'Приглашаю тебя на мой день рождения 🎂 ':'У меня для тебя маленький сюрприз 🎂 ')+url);
   $('#mStep1').hidden=true;$('#mStep2').hidden=false;$('#copyLink').focus();
 });
 $('#copyLink').addEventListener('click',()=>copy($('#link').value,$('#link')));
@@ -678,6 +756,7 @@ $('#editAgain').addEventListener('click',()=>{close();go('personal')});
 
 /* ---------- partner ---------- */
 function startWish(){
+  if(INV()){applyMode();go('env');return}
   if(st.u===4&&ytId(st.s))yt.load(ytId(st.s));else yt.destroy();
   go('wish');
   $('#scene').classList.remove('out');$('#wCake').classList.remove('blown');
@@ -978,7 +1057,7 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,1000);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
+const load=o=>{st.v=o.v==='i'?'i':'';st.ph=String(o.ph||'').replace(/\D/g,'').slice(0,15);st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,1000);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
