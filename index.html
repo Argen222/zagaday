@@ -657,18 +657,16 @@ const close=()=>veil.classList.remove('on');
 $('#mClose').addEventListener('click',close);
 veil.addEventListener('click',e=>{if(e.target===veil)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-/* the birthday person's name, readable in the link itself: …/zagaday/?для=Арген&g=… */
-const nameTag=()=>{const t=st.n.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,30);return t?'для='+t+'&':''};
 async function shortLink(tok){
   if(!HOSTED||!CLOUD||!PRESET)return '';
   try{const f=new FormData();f.append('file',new Blob([tok],{type:'text/plain'}),'wish.txt');f.append('upload_preset',PRESET);
     const r=await (await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/raw/upload',{method:'POST',body:f})).json();
-    return r.public_id&&/^[\w\/.-]{1,120}$/.test(r.public_id)?BASE+'?'+nameTag()+'g='+encodeURIComponent(r.public_id):''}catch(e){return ''}
+    return r.public_id&&/^[\w\/.-]{1,120}$/.test(r.public_id)?BASE+'?g='+encodeURIComponent(r.public_id):''}catch(e){return ''}
 }
 $('#create').addEventListener('click',async()=>{
   const cb=$('#create');if(cb.disabled)return;cb.disabled=true;const lbl=cb.firstChild.textContent;cb.firstChild.textContent='Создаём ссылку… ';
   const tok=await enc({c:st.c,n:st.n.trim(),d:st.d,m:st.m,k:st.k,a:st.a,l:hasLoc()?st.l:0,u:st.u,s:st.u===4?st.s:'',sn:st.u===4?st.sn:'',p:st.p.filter(x=>x.id).map(x=>x.id)});
-  const url=(await shortLink(tok))||(HOSTED?BASE+'?'+nameTag()+'w='+tok:BASE+'#'+tok);
+  const url=(await shortLink(tok))||(HOSTED?BASE+'?w='+tok:BASE+'#'+tok);
   cb.disabled=false;cb.firstChild.textContent=lbl;
   $('#link').value=url;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent('У меня для тебя маленький сюрприз 🎂 '+url);
@@ -982,7 +980,6 @@ function confetti(){
 /* ---------- start ---------- */
 const load=o=>{st.c=Math.max(0,Math.min(2,+o.c||0));st.n=String(o.n||'').slice(0,40);st.d=String(o.d||'');st.m=String(o.m||'').slice(0,1000);st.k=Math.max(1,Math.min(15,+o.k||5));st.a=/^[1-9]\d{0,2}$/.test(String(o.a||''))?String(o.a):'';{const L=o.l&&typeof o.l==='object'?o.l:{};st.l={n:String(L.n||'').slice(0,60),a:String(L.a||'').slice(0,120),t:/^\d{2}:\d{2}$/.test(L.t||'')?L.t:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(L.dd||'')?L.dd:'',m:/^https:\/\/\S+$/.test(L.m||'')?String(L.m).slice(0,300):''}}st.p=(Array.isArray(o.p)?o.p:[]).filter(x=>typeof x==='string'&&/^[\w\/.-]{1,120}$/.test(x)).slice(0,40).map(id=>({id}));st.s=/^https:\/\/\S+$/.test(o.s||'')?String(o.s).slice(0,300):'';st.sn=String(o.sn||'').slice(0,60);st.u=Math.max(0,Math.min(5,o.u==null?1:+o.u||0));if(st.u===4&&!st.s)st.u=1;partner=true;if(st.u===3)renderTrack(st.u).catch(()=>{});startWish()};
 const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
-if(Q.get('для'))document.title='Для '+Q.get('для').replace(/-/g,' ')+' · Загадай желание';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
 if(/^[\w\/.-]{1,120}$/.test(gid)&&CLOUD){
